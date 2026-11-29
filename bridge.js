@@ -236,6 +236,50 @@
         } catch (e) { /* audio.js not loaded */ }
     });
 
+    // The singer's song streams from an <audio> element (quad-snd would
+    // decode all 8:45 into memory). It goes through a GainNode on audio.js'
+    // context: iOS ignores element.volume, and the context is already unlocked.
+    var song = null, songGain = null, songTimer = 0;
+    function songPlay(volume) {
+        try {
+            clearTimeout(songTimer);
+            if (!song) {
+                song = new Audio("music/RestYouSingingGiant.mp3");
+                if (audioReady && audio_context) {
+                    songGain = audio_context.createGain();
+                    audio_context.createMediaElementSource(song).connect(songGain);
+                    songGain.connect(audio_context.destination);
+                }
+            }
+            var v = Math.min(1, Math.max(0, volume || 0));
+            if (songGain) {
+                songGain.gain.cancelScheduledValues(audio_context.currentTime);
+                songGain.gain.setValueAtTime(v, audio_context.currentTime);
+            } else {
+                song.volume = v;
+            }
+            song.currentTime = 0;
+            var p = song.play();
+            if (p) p.catch(function () {});
+        } catch (e) { console.warn("Thorn: no song", e); }
+    }
+    function songStop() {
+        if (!song) return;
+        var FADE = 1.5;
+        try {
+            if (songGain) {
+                var g = songGain.gain, now = audio_context.currentTime;
+                g.cancelScheduledValues(now);
+                g.setValueAtTime(g.value, now);
+                g.linearRampToValueAtTime(0, now + FADE);
+            } else {
+                song.volume = 0; // shortcut: no fade without Web Audio, rare
+            }
+        } catch (e) { /* pause below regardless */ }
+        clearTimeout(songTimer);
+        songTimer = setTimeout(function () { song.pause(); }, FADE * 1000);
+    }
+
     // Wrap the audio plugin's imports (call from register_plugin, after
     // audio.js registered). Until unlocked they do nothing.
     function guardAudio(env) {
@@ -431,6 +475,8 @@
         env.sapp_is_fullscreen = function () { return (fsElement() || iosFs) ? 1 : 0; };
         env.sapp_set_fullscreen = setFullscreen;
         env.thorn_set_landscape = setLandscape;
+        env.thorn_song_play = songPlay;
+        env.thorn_song_stop = songStop;
         env.thorn_is_touch = function () {
             return (("ontouchstart" in window) || navigator.maxTouchPoints > 0) ? 1 : 0;
         };
