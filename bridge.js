@@ -228,7 +228,19 @@
         .forEach(function (t) { window.addEventListener(t, unlockAudio, true); });
     // A hidden tab stops the game loop but not Web Audio: hold the run music
     // until the tab is back.
+    // The song is an <audio> element outside the context: hold it too, so it
+    // stays in step with the intro's frozen clock.
     document.addEventListener("visibilitychange", function () {
+        try {
+            if (song && document.hidden && !song.paused && !songTimer) { // not mid fade-out
+                song.pause();
+                songHeld = true;
+            } else if (song && !document.hidden && songHeld) {
+                songHeld = false;
+                var p0 = song.play();
+                if (p0) p0.catch(function () {});
+            }
+        } catch (e) { /* no song */ }
         try {
             if (!audioReady || !audio_context) return;
             var p = document.hidden ? audio_context.suspend() : audio_context.resume();
@@ -239,10 +251,11 @@
     // The singer's song streams from an <audio> element (quad-snd would
     // decode all 8:45 into memory). It goes through a GainNode on audio.js'
     // context: iOS ignores element.volume, and the context is already unlocked.
-    var song = null, songGain = null, songTimer = 0;
+    var song = null, songGain = null, songTimer = 0, songHeld = false;
     function songPlay(volume) {
         try {
             clearTimeout(songTimer);
+            songTimer = 0;
             if (!song) {
                 song = new Audio("music/RestYouSingingGiant.mp3");
                 if (audioReady && audio_context) {
@@ -277,7 +290,8 @@
             }
         } catch (e) { /* pause below regardless */ }
         clearTimeout(songTimer);
-        songTimer = setTimeout(function () { song.pause(); }, FADE * 1000);
+        songHeld = false;
+        songTimer = setTimeout(function () { songTimer = 0; song.pause(); }, FADE * 1000);
     }
 
     // Wrap the audio plugin's imports (call from register_plugin, after
