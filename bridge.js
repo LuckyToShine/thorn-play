@@ -251,21 +251,24 @@
     // The singer's song streams from an <audio> element (quad-snd would
     // decode all 8:45 into memory). It goes through a GainNode on audio.js'
     // context: iOS ignores element.volume, and the context is already unlocked.
-    var song = null, songGain = null, songTimer = 0, songHeld = false;
+    var song = null, songGain = null, songTimer = 0, songRamp = 0, songHeld = false;
     function songPlay(volume) {
         try {
             clearTimeout(songTimer);
             songTimer = 0;
-            if (!song) {
-                song = new Audio("music/RestYouSingingGiant.mp3");
-                if (audioReady && audio_context) {
-                    songGain = audio_context.createGain();
-                    audio_context.createMediaElementSource(song).connect(songGain);
-                    songGain.connect(audio_context.destination);
-                }
+            clearInterval(songRamp);
+            songRamp = 0;
+            if (!song) song = new Audio("music/RestYouSingingGiant.mp3");
+            // Lazy: the context may unlock after the first play; route through
+            // it then (a media element can be wired to a context only once).
+            if (!songGain && audioReady && audio_context) {
+                songGain = audio_context.createGain();
+                audio_context.createMediaElementSource(song).connect(songGain);
+                songGain.connect(audio_context.destination);
             }
             var v = Math.min(1, Math.max(0, volume || 0));
             if (songGain) {
+                song.volume = 1;
                 songGain.gain.cancelScheduledValues(audio_context.currentTime);
                 songGain.gain.setValueAtTime(v, audio_context.currentTime);
             } else {
@@ -286,7 +289,14 @@
                 g.setValueAtTime(g.value, now);
                 g.linearRampToValueAtTime(0, now + FADE);
             } else {
-                song.volume = 0; // shortcut: no fade without Web Audio, rare
+                // No Web Audio: step element.volume down over the same fade.
+                var v0 = song.volume, t0 = Date.now();
+                clearInterval(songRamp);
+                songRamp = setInterval(function () {
+                    var k = Math.min(1, (Date.now() - t0) / (FADE * 1000));
+                    song.volume = v0 * (1 - k);
+                    if (k >= 1) { clearInterval(songRamp); songRamp = 0; }
+                }, 50);
             }
         } catch (e) { /* pause below regardless */ }
         clearTimeout(songTimer);
