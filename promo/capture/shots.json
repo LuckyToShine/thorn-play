@@ -1,0 +1,29 @@
+{
+  "_note": "Click positions are fractions of the window. Steps marked TUNE are a first guess, not yet tried on the live site.",
+  "enter_hub": [
+    ["wait", 3000], ["key", "Space"], ["wait", 800],
+    ["click", 0.88, 0.62, "TUNE: PLAY in the title menu"], ["wait", 1800],
+    ["key", "Escape", "skips the intro; harmless if it does not play"], ["wait", 2500]
+  ],
+  "shots": {
+    "title":      { "seconds": 10, "before": [["wait", 3000]], "during": [], "still": "01-title" },
+    "hub":        { "seconds": 6,  "from": "enter_hub", "before": [],
+                    "during": [["wait", 400], ["key", "l"], ["wait", 700], ["key", "k"], ["wait", 1300],
+                               ["down", "d"], ["wait", 900], ["up", "d"], ["wait", 500], ["key", "k"]],
+                    "still": "02-singing-berg" },
+    "climb_low":  { "seconds": 8,  "from": "enter_hub",
+                    "before": [["key", "Enter", "TUNE: starts the run when Yeti stands at the Rift"], ["wait", 3500]],
+                    "during": [["down", "d"], ["wait", 500], ["key", "Space"], ["wait", 280], ["key", "Space"], ["wait", 700], ["up", "d"],
+                               ["down", "a"], ["wait", 450], ["key", "Space"], ["wait", 280], ["key", "Space"], ["wait", 800], ["up", "a"],
+                               ["down", "d"], ["wait", 450], ["key", "Space"], ["wait", 280], ["key", "Space"], ["wait", 800], ["up", "d"]],
+                    "still": "03-tower-climb" },
+    "climb_high": { "seconds": 6,  "manual_only": true, "still": "03-tower-climb-high",
+                    "why": "needs someone to climb; use --manual climb_high" },
+    "quiz":       { "seconds": 6,  "from": "enter_hub",
+                    "before": [["key", "Enter"], ["wait", 3500], ["down", "d"], ["wait", 900], ["up", "d"], ["key", "q"], ["wait", 900]],
+                    "during": [["wait", 1700], ["key", "1"]], "still": "04-quiz" },
+    "settings":   { "seconds": 5,  "before": [["wait", 3000], ["key", "Space"], ["wait", 800],
+                                               ["click", 0.88, 0.80, "TUNE: SETTINGS in the title menu"], ["wait", 1200]],
+                    "during": [], "still": "05-settings-terminal" }
+  }
+}

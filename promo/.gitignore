@@ -1,0 +1,4 @@
+# Raw captures are large; they stay on the machine that recorded them.
+raw/
+node_modules/
+__pycache__/
