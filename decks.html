@@ -10,105 +10,214 @@
 <link rel="icon" type="image/png" href="logo.png">
 <style>
 @font-face{font-family:BigBlue;src:url(BigBlueTerm437.ttf);font-display:swap}
-/* Locked palette. Gold, crimson and CRT green are the only warm accents. */
+/* THORN's glacial ramp, the cool slates between its steps, and three warm accents. */
 :root{
-  --void:#211C2E;--shadow:#0F3A73;--mid:#0773B3;--bright:#09B0E0;
-  --light:#24E1FF;--frost:#8CFBFF;--line:#161221;
-  --gold:#FFD700;--crimson:#DC143C;--crt:#33FF66;
-  color-scheme:dark}
+  --line:#161221;--void:#211C2E;--shadow:#0F3A73;--mid:#0773B3;--bright:#09B0E0;
+  --light:#24E1FF;--frost:#8CFBFF;
+  --abyss:#1B1728;--well:#151220;--cast:#120F1C;--slip:#1B233A;--slate:#19294E;
+  --gold:#FFD700;--crimson:#C83E4D;--crt:#33FF66;
+  color-scheme:dark;scrollbar-color:var(--mid) var(--well)}
 *{box-sizing:border-box;border-radius:0}
 [hidden]{display:none!important}
-html{background:var(--line);scroll-padding-bottom:130px}
+html{background:var(--line);scroll-padding:16px 0 130px}
+/* Tier 1, the abyss: hard steps down from the scene, no gradient. */
 body{margin:0;color:var(--frost);font:16px/1.5 BigBlue,ui-monospace,Menlo,Consolas,monospace;
-  overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
-.wrap{max-width:1120px;margin:0 auto;padding:0 12px 24px;
+  overflow-wrap:anywhere;-webkit-text-size-adjust:100%;background-color:var(--abyss);
+  background-image:linear-gradient(var(--line) 0 236px,var(--abyss) 236px 240px,var(--line) 240px 248px,
+    var(--abyss) 248px 256px,var(--line) 256px 260px,transparent 260px)}
+::selection{background:var(--mid);color:var(--frost)}
+.wrap{max-width:1248px;margin:0 auto;padding:0 12px 24px;
   padding:0 max(12px,env(safe-area-inset-right)) 24px max(12px,env(safe-area-inset-left))}
-#berg{display:block;width:100%;height:112px;background:var(--line);image-rendering:pixelated}
-h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0}
+#sky{overflow:hidden;background:var(--line);border-bottom:2px solid var(--shadow)}
+#scene{display:block;width:1280px;height:96px;image-rendering:pixelated}
+h1,h2,p,ol,ul,dl,dd{margin:0;padding:0}
 ol,ul{list-style:none}
-h1{font-size:32px;line-height:40px;font-weight:normal;color:var(--light)}
-h2{font-size:16px;font-weight:normal;color:var(--light);padding-bottom:8px;
-  border-bottom:2px solid var(--shadow)}
-a{color:var(--light);text-underline-offset:4px}
-header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between;
-  padding:16px 0}
-header p{flex-basis:100%}
-.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-/* A 2px frame with its corners cut by one art pixel, as in the game's menus. */
-.panel{display:flex;flex-direction:column;gap:12px;margin:2px;padding:16px;
-  border:2px solid var(--mid);
-  box-shadow:-2px 0 var(--shadow),2px 0 var(--shadow),0 -2px var(--shadow),0 2px var(--shadow);
+h1,h2{font-weight:normal;color:var(--light)}
+h1{display:flex;align-items:center;gap:12px;font-size:24px;line-height:24px;text-shadow:2px 2px 0 var(--shadow)}
+#crest{flex:none;width:40px;height:40px}
+h1 span span{display:block}
+h2{font-size:16px;line-height:24px;padding-bottom:10px;
+  border-bottom:2px solid var(--line);box-shadow:0 2px 0 var(--shadow);margin-bottom:2px}
+h2::before{content:"";display:inline-block;width:6px;height:12px;margin-right:10px;background:var(--bright);box-shadow:inset 0 2px 0 var(--frost),inset 0 -4px 0 var(--mid)}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 0 20px}
+header p{grid-column:1/3}
+.grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+
+/* Tier 2, the terminal: a stepped 4px slate frame, dark outline, hard cast shadow, four rivets. */
+.panel{position:relative;display:flex;flex-direction:column;gap:14px;margin:6px;padding:16px;min-width:0;
   background-color:var(--void);
-  background-image:repeating-linear-gradient(rgba(140,251,255,.05) 0 1px,transparent 1px 4px)}
+  background-image:
+    linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),
+    linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),
+    linear-gradient(var(--mid),var(--mid)),linear-gradient(var(--mid),var(--mid)),
+    linear-gradient(var(--mid),var(--mid)),linear-gradient(var(--mid),var(--mid));
+  background-repeat:no-repeat;
+  background-size:2px 2px,2px 2px,2px 2px,2px 2px,4px 4px,4px 4px,4px 4px,4px 4px;
+  background-position:left 6px top 6px,right 8px top 6px,left 6px bottom 8px,right 8px bottom 8px,
+    left 6px top 6px,right 6px top 6px,left 6px bottom 6px,right 6px bottom 6px;
+  box-shadow:inset 0 2px 0 var(--mid),inset 2px 0 0 var(--slate),inset -2px 0 0 var(--line),inset 0 -2px 0 var(--line),
+    -2px -2px 0 var(--shadow),2px -2px 0 var(--shadow),-2px 2px 0 var(--shadow),2px 2px 0 var(--shadow),
+    -4px 0 0 var(--shadow),4px 0 0 var(--shadow),0 -4px 0 var(--shadow),0 4px 0 var(--shadow),
+    -4px -4px 0 var(--line),4px -4px 0 var(--line),-4px 4px 0 var(--line),4px 4px 0 var(--line),
+    -6px 0 0 var(--line),6px 0 0 var(--line),0 -6px 0 var(--line),0 6px 0 var(--line),
+    8px 8px 0 var(--cast),10px 4px 0 var(--cast),4px 10px 0 var(--cast)}
+/* Weather: chips out of the frame, and a few caught edges. */
+.panel::before{content:"";position:absolute;inset:-4px;pointer-events:none;background-repeat:no-repeat;
+  background-image:linear-gradient(var(--line),var(--line)),linear-gradient(var(--bright),var(--bright)),
+    linear-gradient(var(--line),var(--line)),linear-gradient(var(--mid),var(--mid)),
+    linear-gradient(var(--line),var(--line)),linear-gradient(var(--mid),var(--mid));
+  background-size:8px 2px,22px 2px,2px 8px,2px 14px,12px 2px,30px 2px;
+  background-position:18% 0,24% 0,0 32%,0 37%,83% 100%,71% 100%}
+
 label,.label{display:block;color:var(--light)}
-textarea,input[type=text],select{width:100%;font:inherit;color:var(--frost);background:var(--line);
-  border:2px solid var(--mid);padding:8px;caret-color:var(--gold)}
-textarea{display:block;height:360px;min-height:160px;resize:vertical;tab-size:4;white-space:pre-wrap}
-select,input[type=text]{min-height:44px}
+/* Tier 3, the wells: cut into the panel. */
+textarea,input[type=text],select,.glass{color:var(--frost);background-color:var(--well);border:2px solid var(--shadow);
+  border-top-color:var(--cast);box-shadow:inset 0 2px 0 var(--cast),inset 0 8px 8px -4px rgba(18,15,28,.95),0 2px 0 var(--slate)}
+textarea,input[type=text],select{width:100%;font:inherit;padding:8px 10px;caret-color:var(--gold)}
+textarea{display:block;height:296px;min-height:160px;resize:vertical;tab-size:4;white-space:pre-wrap}
+select,input[type=text]{height:44px}
+select{appearance:none;-webkit-appearance:none;padding-right:40px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;cursor:pointer}
+option{background:var(--well);color:var(--frost)}
+.sel{position:relative;display:block;min-width:0}
+.sel .ic{position:absolute;right:8px;top:10px;pointer-events:none;color:var(--bright)}
 ::placeholder{color:var(--bright);opacity:1}
-.fields{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-button,.file span{display:inline-flex;align-items:center;justify-content:center;min-height:44px;
-  font:inherit;color:var(--frost);background:var(--shadow);border:2px solid var(--mid);
-  border-top-color:var(--light);padding:8px 12px;cursor:pointer;text-align:center;white-space:normal}
-button:hover:enabled,.file:hover span{border-color:var(--light)}
-button:active:enabled{background:var(--light);color:var(--line)}
-button:disabled{color:var(--bright);background:var(--void);border-color:var(--shadow);cursor:default}
+.fields{display:grid;gap:4px 14px;grid-template-columns:minmax(0,1fr)}
+.fields label{white-space:nowrap}
+.fields .sel,.fields input{margin-bottom:8px}
+
+.ic{flex:none;display:block;width:24px;height:24px;fill:currentColor}
+/* Buttons. The plain button is the quiet one; .go is the way forward; .ghost steps back. */
+button,.file span,.chip{--rim:var(--line);position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:44px;margin:2px;padding:8px 12px;font:inherit;text-align:center;text-decoration:none;white-space:nowrap;
+  color:var(--frost);background:var(--slate);border:0;cursor:pointer;
+  box-shadow:inset 0 0 0 2px var(--mid),-2px 0 0 var(--rim),2px 0 0 var(--rim),0 -2px 0 var(--rim),0 2px 0 var(--rim),2px 4px 0 var(--cast)}
+button:hover:enabled,.file:hover span,.chip:hover{box-shadow:inset 0 0 0 2px var(--light),-2px 0 0 var(--rim),2px 0 0 var(--rim),0 -2px 0 var(--rim),0 2px 0 var(--rim),2px 4px 0 var(--cast)}
+button:active:enabled,.file:active span,.chip:active{transform:translateY(2px)}
+.go{color:var(--line);
+  background:linear-gradient(var(--bright) 0,var(--bright) calc(100% - 8px),var(--mid) calc(100% - 8px),var(--mid) 100%);
+  box-shadow:inset 0 2px 0 var(--frost),inset 2px 0 0 var(--light),inset -2px 0 0 var(--mid),
+    -2px 0 0 var(--rim),2px 0 0 var(--rim),0 -2px 0 var(--rim),0 2px 0 var(--rim),2px 6px 0 var(--cast)}
+.go:hover:enabled,.go:focus-visible{--rim:var(--gold);
+  box-shadow:inset 0 2px 0 var(--frost),inset 2px 0 0 var(--light),inset -2px 0 0 var(--mid),
+    -2px 0 0 var(--rim),2px 0 0 var(--rim),0 -2px 0 var(--rim),0 2px 0 var(--rim),2px 6px 0 var(--cast)}
+.go:active:enabled{background:linear-gradient(var(--mid) 0,var(--mid) 4px,var(--bright) 4px);
+  box-shadow:inset 0 2px 0 var(--shadow),inset 2px 0 0 var(--mid),
+    -2px 0 0 var(--rim),2px 0 0 var(--rim),0 -2px 0 var(--rim),0 2px 0 var(--rim),2px 2px 0 var(--cast)}
+.ghost{color:var(--bright);background:transparent;box-shadow:none;padding:8px 12px}
+.ghost:hover:enabled{color:var(--frost);background:rgba(200,62,77,.16);box-shadow:inset 0 0 0 2px var(--crimson)}
+button:disabled{color:var(--mid);background:var(--void);cursor:default;
+  box-shadow:inset 0 0 0 2px var(--slate),-2px 0 0 var(--line),2px 0 0 var(--line),0 -2px 0 var(--line),0 2px 0 var(--line)}
+.ghost:disabled{background:transparent;box-shadow:none}
+.chip{min-height:40px;padding:6px 12px 6px 8px}
 .file{position:relative;display:inline-flex}
-.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
-:focus{outline:none}
-:focus-visible,.file input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
-textarea:focus,input[type=text]:focus,select:focus{border-color:var(--gold);outline:none}
+.file input{position:absolute;inset:0;z-index:1;opacity:0;cursor:pointer;width:100%}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.skip{border-left:6px solid var(--crimson)}
-.warn{border-left:6px solid var(--gold)}
-#drawn{padding-left:10px}
-#status{padding-left:10px;border-left:6px solid var(--shadow)}
-#status.ok{border-color:var(--crt);color:var(--crt)}
-#status.skip{border-color:var(--crimson)}
-#status.warn{border-color:var(--gold)}
-#issues{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-height:300px;overflow:auto;padding:4px}
-#issues button{display:block;width:100%;text-align:left;background:var(--line);min-height:44px}
-#issues .skip{border-left:6px solid var(--crimson)}
-#issues .warn{border-left:6px solid var(--gold)}
+.tools{gap:8px}
+.tools .ghost{margin-left:auto}
+.tools .go{order:1;flex:1 1 100%}
+:focus{outline:none}
+:focus-visible,.file input:focus-visible+span{outline:2px solid var(--gold);outline-offset:4px}
+textarea:focus,input[type=text]:focus,select:focus{border-color:var(--gold);outline:none}
+
+/* Telemetry: three lamps. */
+#status{display:grid;grid-template-columns:repeat(3,auto);gap:6px;padding:6px;background:var(--well);border:2px solid var(--shadow);border-top-color:var(--cast)}
+.badge{--lamp:var(--crt);padding:4px 5px 6px;text-align:center;white-space:nowrap;
+  background:var(--line);box-shadow:inset 0 0 0 2px var(--slate),inset 0 -4px 0 -2px var(--lamp);line-height:22px}
+.badge b{display:block;font-weight:normal}
+.badge b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;background:var(--lamp);box-shadow:inset -2px -2px 0 rgba(22,18,33,.45)}
+.badge.ready{color:var(--crt)}
+.badge.left{--lamp:var(--crimson)}
+.badge.look{--lamp:var(--gold);color:var(--gold)}
+.badge.none{--lamp:var(--shadow);color:var(--bright)}
+
+/* Alerts: one bar of colour, then quiet. */
+#issues{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:264px;overflow:auto;padding:2px}
+#issues button{--bar:var(--gold);--tint:rgba(255,215,0,.05);display:block;width:100%;min-height:0;margin:0;padding:6px 10px 6px 13px;text-align:left;
+  white-space:normal;line-height:22px;background:linear-gradient(var(--tint),var(--tint)),var(--line);
+  box-shadow:inset 3px 0 0 var(--bar),inset 0 0 0 1px var(--slate)}
+#issues button:hover{box-shadow:inset 3px 0 0 var(--bar),inset 0 0 0 1px var(--mid)}
+#issues button:active{transform:none}
+#issues button:focus-visible{outline-offset:0}
+#issues .skip{--bar:var(--crimson);--tint:rgba(200,62,77,.1)}
 #issues b{font-weight:normal;color:var(--light)}
-#cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-#cards>li{padding:12px;background:var(--line);border:2px solid var(--shadow)}
-#cards .no{color:var(--bright)}
-#cards .q{margin:4px 0 8px;color:var(--light);line-height:1.8}
-#cards .a{display:flex;gap:10px;align-items:baseline;line-height:1.8}
+#drawn{padding:6px 10px 6px 13px;line-height:22px;background:linear-gradient(rgba(255,215,0,.05),rgba(255,215,0,.05)),var(--line);
+  box-shadow:inset 3px 0 0 var(--gold),inset 0 0 0 1px var(--slate)}
+
+/* The readout: a well with cards in it, under scanlines. */
+.glass{position:relative;padding:12px 14px 14px 12px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.glass::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(rgba(140,251,255,.07) 0 1px,transparent 1px 4px)}
+#none{padding:20px 8px;text-align:center;color:var(--bright)}
+#cards{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+/* Tier 4, the slips: index cards lying on the glass. */
+#cards>li{--mark:var(--crt);position:relative;padding:8px 12px 10px 22px;background:var(--slip);
+  box-shadow:inset 0 2px 0 var(--mid),inset 0 0 0 2px var(--shadow),2px 2px 0 var(--cast),4px 4px 0 var(--cast)}
+#cards>li::before,#cards>li::after{content:"";position:absolute;left:6px;width:6px;background:var(--mark);box-shadow:inset -2px 0 0 rgba(22,18,33,.35)}
+#cards>li::before{top:8px;bottom:20px}
+#cards>li::after{height:8px;bottom:8px}
+#cards .look{--mark:var(--gold)}
+#cards .left{--mark:var(--crimson)}
+#cards .no{display:flex;justify-content:space-between;color:var(--bright);line-height:22px;padding-bottom:4px;border-bottom:2px solid var(--slate)}
+#cards .q{margin:4px 0;color:var(--light);line-height:1.8}
+#cards .a{display:flex;gap:10px;align-items:baseline;line-height:1.7}
 #cards .a>i{flex:none;width:1ch;font-style:normal;color:var(--bright)}
 #cards .right,#cards .right>i{color:var(--crt)}
 #cards .tag{color:var(--gold)}
-#cards .e{margin-top:8px;padding-top:8px;border-top:2px solid var(--shadow)}
+#cards .e{margin-top:6px;padding-top:6px;border-top:2px solid var(--slate)}
 .frac{display:inline-block;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.35;margin:0 2px}
 .frac>.t,.frac>.b{display:block;padding:0 4px}
 .frac>.t{border-bottom:2px solid currentColor}
 sup,sub{font-size:.78em;line-height:0}
 .root{display:inline-block;vertical-align:middle;line-height:1.35}
 .root>.r{display:inline-block;vertical-align:middle;border-top:2px solid currentColor;padding:1px 3px 0}
-details{border-top:2px solid var(--shadow);padding-top:12px}
-summary{min-height:32px;color:var(--light);cursor:pointer}
-#notation,#syntax{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 16px;margin-top:8px;align-items:center}
+
+details{border-top:2px solid var(--line);box-shadow:inset 0 2px 0 var(--slate);padding-top:8px}
+summary{display:flex;align-items:center;gap:8px;min-height:36px;color:var(--light);cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .ic{width:12px;height:12px;color:var(--bright);transform:rotate(-90deg)}
+details[open]>summary .ic{transform:none}
+summary:hover{color:var(--frost)}
+#notation,#syntax{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 16px;margin:4px 0 6px;align-items:center}
 #notation dt,#syntax dt{color:var(--frost)}
 #notation dd,#syntax dd{color:var(--light)}
-.bar{position:sticky;bottom:0;z-index:1;margin-top:20px;
-  padding-bottom:max(12px,env(safe-area-inset-bottom))}
-.bar .panel{padding:12px}
-#save{flex:1 1 220px}
+
+.dock{position:sticky;bottom:0;z-index:2;margin-top:22px;background:linear-gradient(transparent 0 14px,var(--abyss) 14px);
+  padding-bottom:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.dock .panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 10px}
+.dock #save{grid-column:1;grid-row:1}
+.dock #copy{grid-column:2;grid-row:1}
+.dock #said{grid-column:1/3;grid-row:2;line-height:20px;color:var(--bright)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media (min-width:860px){
+@media (max-width:379px){#crest,.chip .ic,#save .ic,#rewrite .ic{display:none}.chip{padding:6px 10px}}
+@media (min-width:900px){
+  #scene{height:144px}
+  body{background-image:linear-gradient(var(--line) 0 264px,var(--abyss) 264px 268px,var(--line) 268px 276px,
+    var(--abyss) 276px 284px,var(--line) 284px 288px,transparent 288px)}
+  h1{font-size:32px}
+  h1 span span{display:inline}
+  .wrap{padding:0 32px 24px}
   .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
-  .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .fields .wide{grid-column:span 2}
+  .badge{padding:4px 8px 6px;line-height:24px}
+  .badge b{display:inline}
+  textarea{height:248px}
+  .fields{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 14px}
+  .fields .sel,.fields input{margin-bottom:0}
+  .dock .panel{grid-template-columns:minmax(0,1fr) auto minmax(300px,auto);align-items:center;padding:12px 16px}
+  .dock #said{grid-column:1;grid-row:1}
+  .dock #save{grid-column:3}
+  .tools{flex-wrap:nowrap}
+  .tools .go{order:0;flex:1 1 auto}
 }
+@media (prefers-reduced-motion:reduce){button:active:enabled,.file:active span,.chip:active{transform:none}}
 </style>
 </head>
 <body>
-<canvas id="berg" height="56" aria-hidden="true"></canvas>
+<div id="sky"><canvas id="scene" width="640" height="72" aria-hidden="true"></canvas></div>
 <div class="wrap">
 <header>
-  <h1>DECK BUILDER</h1>
-  <a href="./">Back to THORN</a>
+  <h1><svg id="crest" viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0773B3" d="M3 1h14v1H3zM2 2h1v1H2zM1 3h1v1H1zM1 4h1v1H1zM1 5h1v1H1zM1 6h1v1H1zM1 7h1v1H1zM1 8h1v1H1zM1 9h1v1H1zM1 10h1v1H1zM1 11h1v1H1zM1 12h1v1H1zM1 13h1v1H1zM1 14h1v1H1zM1 15h1v1H1zM1 16h1v1H1zM1 17h1v1H1z"/><path fill="#0F3A73" d="M3 2h14v1H3zM2 3h16v1H2zM2 4h3v1H2zM7 4h11v1H7zM2 5h3v1H2zM8 5h10v1H8zM2 6h3v1H2zM8 6h10v1H8zM2 7h3v1H2zM13 7h5v1H13zM2 8h3v1H2zM15 8h3v1H15zM2 9h3v1H2zM11 9h2v1H11zM16 9h2v1H16zM2 10h3v1H2zM8 10h5v1H8zM16 10h2v1H16zM2 11h3v1H2zM8 11h5v1H8zM16 11h2v1H16zM2 12h3v1H2zM7 12h6v1H7zM16 12h2v1H16zM2 13h3v1H2zM16 13h2v1H16zM2 14h3v1H2zM15 14h3v1H15zM2 15h3v1H2zM13 15h5v1H13zM2 16h3v1H2zM8 16h10v1H8zM2 17h3v1H2zM8 17h10v1H8zM3 18h3v1H3zM9 18h8v1H9z"/><path fill="#161221" d="M17 2h1v1H17zM18 3h1v1H18zM18 4h1v1H18zM18 5h1v1H18zM18 6h1v1H18zM18 7h1v1H18zM18 8h1v1H18zM18 9h1v1H18zM18 10h1v1H18zM18 11h1v1H18zM18 12h1v1H18zM18 13h1v1H18zM18 14h1v1H18zM18 15h1v1H18zM18 16h1v1H18zM18 17h1v1H18zM2 18h1v1H2zM17 18h1v1H17zM3 19h14v1H3z"/><path fill="#8CFBFF" d="M5 4h2v1H5zM5 5h2v1H5zM5 6h2v1H5zM5 7h8v1H5zM5 8h9v1H5zM5 9h2v1H5zM13 9h2v1H13zM5 10h2v1H5zM13 10h2v1H13zM5 11h2v1H5zM13 11h2v1H13zM5 12h2v1H5zM13 12h2v1H13zM5 13h9v1H5zM5 14h8v1H5zM5 15h2v1H5zM5 16h2v1H5zM5 17h2v1H5z"/><path fill="#161221" d="M7 5h1v1H7zM7 6h1v1H7zM14 8h1v1H14zM7 9h4v1H7zM15 9h1v1H15zM7 10h1v1H7zM15 10h1v1H15zM7 11h1v1H7zM15 11h1v1H15zM15 12h1v1H15zM14 13h2v1H14zM13 14h2v1H13zM7 15h6v1H7zM7 16h1v1H7zM7 17h1v1H7zM6 18h3v1H6z"/></svg><span><span>DECK</span> <span>BUILDER</span></span></h1>
+  <a class="chip" href="./"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h2v1H4zM3 2h2v1H3zM2 3h2v1H2zM1 4h2v1H1zM0 5h11v1H0zM0 6h11v1H0zM1 7h2v1H1zM2 8h2v1H2zM3 9h2v1H3zM4 10h2v1H4z"/></svg>Back to THORN</a>
   <p>Paste what you have. Check it. Take the deck. Nothing leaves this page.</p>
 </header>
 <main>
@@ -117,36 +226,36 @@ summary{min-height:32px;color:var(--light);cursor:pointer}
       <h2 id="h-in">SOURCE</h2>
       <label for="src">Notes, Quizlet export, Anki file or THORN deck</label>
       <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="status"></textarea>
-      <div class="row">
-        <label class="file"><input type="file" id="file" accept=".txt,.csv,.tsv,text/plain,text/csv" aria-label="Open a file"><span>Open a file</span></label>
-        <button type="button" id="rewrite" disabled>Turn into THORN deck</button>
-        <button type="button" id="clear" disabled>Clear</button>
+      <div class="row tools">
+        <label class="file"><input type="file" id="file" accept=".txt,.csv,.tsv,text/plain,text/csv" aria-label="Open a file"><span><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h4v1H1zM1 2h1v1H1zM4 2h1v1H4zM1 3h1v1H1zM4 3h6v1H4zM1 4h1v1H1zM9 4h1v1H9zM1 5h1v1H1zM9 5h1v1H9zM1 6h1v1H1zM3 6h9v1H3zM1 7h2v1H1zM11 7h1v1H11zM1 8h2v1H1zM10 8h1v1H10zM1 9h1v1H1zM9 9h2v1H9zM1 10h9v1H1z"/></svg>Open a file</span></label>
+        <button type="button" id="rewrite" class="go" disabled><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h2v1H5zM5 1h2v1H5zM2 2h1v1H2zM5 2h2v1H5zM9 2h1v1H9zM3 3h1v1H3zM5 3h2v1H5zM8 3h1v1H8zM4 4h4v1H4zM0 5h12v1H0zM0 6h12v1H0zM4 7h4v1H4zM3 8h1v1H3zM5 8h2v1H5zM8 8h1v1H8zM2 9h1v1H2zM5 9h2v1H5zM9 9h1v1H9zM5 10h2v1H5zM5 11h2v1H5z"/></svg>Turn into THORN deck</button>
+        <button type="button" id="clear" class="ghost" disabled>Clear</button>
       </div>
       <div class="fields">
-        <div><label for="format">Format</label>
-          <select id="format">
-            <option value="auto">Detect</option>
-            <option value="thorn">THORN deck</option>
-            <option value="notes">Notes</option>
-            <option value="tab">Columns: tab</option>
-            <option value="comma">Columns: comma</option>
-            <option value="semicolon">Columns: semicolon</option>
-          </select></div>
-        <div><label for="fill">Missing wrong answers</label>
-          <select id="fill">
-            <option value="draw">Draw from other cards</option>
-            <option value="game">Leave to the game</option>
-            <option value="typed">Type the answer instead</option>
-          </select></div>
-        <div class="wide"><label for="title">Deck title</label>
-          <input type="text" id="title" maxlength="80" autocomplete="off"></div>
+        <label for="format">Format</label>
+        <span class="sel"><select id="format">
+          <option value="auto">Detect</option>
+          <option value="thorn">THORN deck</option>
+          <option value="notes">Notes</option>
+          <option value="tab">Columns: tab</option>
+          <option value="comma">Columns: comma</option>
+          <option value="semicolon">Columns: semicolon</option>
+          </select><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h2v1H1zM9 3h2v1H9zM1 4h3v1H1zM8 4h3v1H8zM2 5h3v1H2zM7 5h3v1H7zM3 6h6v1H3zM4 7h4v1H4zM5 8h2v1H5z"/></svg></span>
+        <label for="fill">Missing wrong answers</label>
+        <span class="sel"><select id="fill">
+          <option value="draw">Draw from other cards</option>
+          <option value="game">Leave to the game</option>
+          <option value="typed">Type the answer instead</option>
+          </select><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h2v1H1zM9 3h2v1H9zM1 4h3v1H1zM8 4h3v1H8zM2 5h3v1H2zM7 5h3v1H7zM3 6h6v1H3zM4 7h4v1H4zM5 8h2v1H5z"/></svg></span>
+        <label for="title">Deck title</label>
+        <input type="text" id="title" maxlength="80" autocomplete="off">
       </div>
       <details>
-        <summary>Math notation</summary>
+        <summary><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h2v1H1zM9 3h2v1H9zM1 4h3v1H1zM8 4h3v1H8zM2 5h3v1H2zM7 5h3v1H7zM3 6h6v1H3zM4 7h4v1H4zM5 8h2v1H5z"/></svg>Math notation</summary>
         <dl id="notation"></dl>
       </details>
       <details>
-        <summary>Deck lines</summary>
+        <summary><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h2v1H1zM9 3h2v1H9zM1 4h3v1H1zM8 4h3v1H8zM2 5h3v1H2zM7 5h3v1H7zM3 6h6v1H3zM4 7h4v1H4zM5 8h2v1H5z"/></svg>Deck lines</summary>
         <dl id="syntax">
           <dt>Q:</dt><dd>Question. One line.</dd>
           <dt>*</dt><dd>Right answer. One per card.</dd>
@@ -159,18 +268,19 @@ summary{min-height:32px;color:var(--light);cursor:pointer}
     </section>
     <section class="panel" aria-labelledby="h-out">
       <h2 id="h-out">CHECK</h2>
-      <p id="status" role="status">No cards yet.</p>
-      <p id="drawn" class="warn" hidden></p>
+      <p id="status" role="status"></p>
+      <p id="drawn" hidden></p>
       <ul id="issues" aria-label="Problems" hidden></ul>
-      <ol id="cards" aria-label="Cards"></ol>
-      <button type="button" id="more" hidden></button>
+      <div class="glass">
+        <p id="none">No cards yet.</p>
+        <ol id="cards" aria-label="Cards"></ol>
+        <button type="button" id="more" hidden></button>
+      </div>
     </section>
   </div>
-  <div class="bar"><div class="panel">
-    <div class="row">
-      <button type="button" id="save" disabled>Download deck</button>
-      <button type="button" id="copy" disabled>Copy</button>
-    </div>
+  <div class="dock"><div class="panel">
+    <button type="button" id="save" class="go" disabled><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h2v1H5zM5 1h2v1H5zM5 2h2v1H5zM5 3h2v1H5zM1 4h2v1H1zM5 4h2v1H5zM9 4h2v1H9zM2 5h2v1H2zM5 5h2v1H5zM8 5h2v1H8zM3 6h6v1H3zM4 7h4v1H4zM5 8h2v1H5zM0 9h2v1H0zM10 9h2v1H10zM0 10h2v1H0zM10 10h2v1H10zM0 11h12v1H0z"/></svg><span>Download deck</span></button>
+    <button type="button" id="copy" disabled><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h8v1H0zM0 1h1v1H0zM7 1h1v1H7zM0 2h1v1H0zM7 2h1v1H7zM0 3h1v1H0zM3 3h9v1H3zM0 4h1v1H0zM3 4h1v1H3zM11 4h1v1H11zM0 5h1v1H0zM3 5h1v1H3zM5 5h5v1H5zM11 5h1v1H11zM0 6h1v1H0zM3 6h1v1H3zM11 6h1v1H11zM0 7h4v1H0zM5 7h5v1H5zM11 7h1v1H11zM3 8h1v1H3zM11 8h1v1H11zM3 9h1v1H3zM5 9h3v1H5zM11 9h1v1H11zM3 10h1v1H3zM11 10h1v1H11zM3 11h9v1H3z"/></svg>Copy</button>
     <p id="said" role="status">In THORN: Decks, Load new deck.</p>
   </div></div>
 </main>
@@ -658,55 +768,202 @@ var Core = (function () {
     return (s || "thorn-deck") + ".txt";
   }
 
-  // The strip on top: w x h art pixels, each a palette index. Far ice dark, light on one face.
-  function berg(w, h) {
-    var px = new Uint8Array(w * h), sea = h - 14, ox = Math.round(w * 0.62);
+  return { FORMATS: FORMATS, detect: detect, build: build, write: write, fileName: fileName,
+    math: math, mathProblems: mathProblems };
+})();
+</script>
+<script id="art">
+"use strict";
+// The scene on top. Whole art pixels only; the canvas is scaled by exactly 2.
+// 0 outline, 1 void, 2 shadow, 3 mid, 4 bright, 5 highlight, 6 frost, 7 gold, 8 crimson
+var Scene = (function () {
+  var INK = ["#161221", "#211C2E", "#0F3A73", "#0773B3", "#09B0E0", "#24E1FF", "#8CFBFF", "#FFD700", "#C83E4D"];
+  // Planes of the berg, [colour, x, y, x, y...]: x from its middle, y up from the water. Light: upper right.
+  var PLANES = [
+    [2, -62, 0, -57, 5, -49, 7, -44, 13, -37, 15, -32, 24, -25, 27, -20, 36, -14, 39, -9, 47, -3, 51, 2, 48, 5, 40, 12, 35,
+      15, 27, 21, 23, 26, 25, 29, 32, 34, 35, 38, 31, 40, 22, 47, 17, 55, 15, 60, 7, 68, 4, 72, 0],
+    [3, -44, 13, -37, 15, -32, 24, -25, 27, -20, 36, -14, 39, -9, 47, -6, 49, -9, 38, -16, 30, -20, 21, -29, 17, -34, 9, -45, 6],
+    [3, -20, 0, -15, 9, -8, 14, -5, 27, -3, 38, 6, 20, 16, 0],
+    [4, -4, 51, 2, 48, 5, 40, 12, 35, 15, 27, 20, 22, 23, 8, 19, 0, 3, 0, 1, 10, -3, 21, -2, 33, -6, 44],
+    [5, -4, 51, 2, 48, 5, 40, 12, 35, 14, 28, 9, 19, 8, 8, 4, 14, 3, 27, -1, 36, -3, 45],
+    [6, -4, 51, 2, 48, 5, 40, 9, 36, 5, 33, 3, 38, 0, 40, -2, 46],
+    [3, 24, 18, 29, 32, 34, 35, 32, 24, 28, 12, 23, 6],
+    [4, 34, 35, 38, 31, 40, 22, 47, 17, 55, 15, 60, 7, 66, 3, 52, 0, 36, 0, 31, 11, 33, 24],
+    [5, 34, 35, 38, 31, 40, 22, 47, 17, 45, 11, 39, 8, 36, 15, 34, 25],
+    [6, 34, 35, 38, 31, 39, 26, 36, 28],
+    [5, 48, 16, 55, 15, 59, 9, 52, 10],
+    [3, -57, 5, -49, 7, -44, 10, -46, 4, -52, 2]
+  ];
+  // Cracks take the next tone down, never the outline.
+  var CRACKS = [[4, 6, 33, 4, 24, 7, 18, 6, 10], [4, 1, 45, 3, 40], [3, 17, 24, 14, 15, 16, 7, 13, 1], [3, -1, 20, 2, 9, 0, 2],
+    [2, -26, 25, -22, 18, -25, 10], [2, -13, 37, -12, 28], [4, 42, 18, 40, 11], [3, 50, 13, 47, 6, 49, 1], [2, 28, 27, 30, 18, 27, 10],
+    [3, -36, 6, -31, 3, -24, 4], [2, -12, 8, -9, 2]];
+
+  function noise(n) { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; }
+
+  // The still half: everything that never moves. Returns pixels and what the moving half needs.
+  function still(w, h) {
+    var px = new Uint8Array(w * h), berg = new Uint8Array(w * h), k = h / 72, sea = Math.round(h * 0.76), x, y, i;
+    var ox = Math.round(w < 260 ? w * 0.62 : w * 0.6);
     function put(x, y, c) { if (x >= 0 && x < w && y >= 0 && y < h) px[y * w + x] = c; }
-    function ridge(points, c, base) {
-      for (var x = 0; x < w; x++) {
-        for (var k = 0; k + 1 < points.length; k++) {
-          var a = points[k], b = points[k + 1];
-          if (x < a[0] || x >= b[0]) continue;
-          var t = a[1] + Math.floor((b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) / 2) * 2;
-          for (var y = t; y < base; y++) put(x, y, c);
+    function plane(p) {
+      var pts = [], j;
+      for (j = 1; j < p.length; j += 2) pts.push([ox + p[j] * k, sea - p[j + 1] * k]);
+      for (y = 0; y < sea; y++) for (x = Math.max(0, ox - 75); x < Math.min(w, ox + 76); x++) {
+        var inside = false, cx = x + 0.5, cy = y + 0.5;
+        for (var a = 0, b = pts.length - 1; a < pts.length; b = a++) {
+          if ((pts[a][1] > cy) !== (pts[b][1] > cy) &&
+              cx < (pts[b][0] - pts[a][0]) * (cy - pts[a][1]) / (pts[b][1] - pts[a][1]) + pts[a][0]) inside = !inside;
+        }
+        if (inside) { put(x, y, p[0]); berg[y * w + x] = 1; }
+      }
+    }
+    function crack(p) {
+      for (var j = 1; j + 3 < p.length; j += 2) {
+        var x0 = ox + p[j] * k, y0 = sea - p[j + 1] * k, x1 = ox + p[j + 2] * k, y1 = sea - p[j + 3] * k;
+        var n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0;
+        for (var q = 0; q <= n; q++) {
+          var cx = Math.round(x0 + (x1 - x0) * q / (n || 1)), cy = Math.round(y0 + (y1 - y0) * q / (n || 1));
+          if (cy < sea && px[cy * w + cx] > 1) put(cx, cy, p[0]);
         }
       }
     }
-    // 0 outline, 1 void, 2 shadow, 3 mid, 4 bright, 5 highlight, 6 frost, 7 gold
-    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) put(x, y, y < sea ? 0 : 1);
-    ridge([[0, sea - 6], [w * 0.1 | 0, sea - 11], [w * 0.2 | 0, sea - 5], [w * 0.31 | 0, sea - 9],
-      [w * 0.45 | 0, sea - 3], [w * 0.8 | 0, sea - 4], [w * 0.92 | 0, sea - 10], [w, sea - 7]], 1, sea);
-    // The berg: a shadow mass, then its lit planes, each leaning on the last.
-    ridge([[ox - 44, sea], [ox - 36, sea - 9], [ox - 22, sea - 13], [ox - 13, sea - 29], [ox - 5, sea - 37],
-      [ox + 3, sea - 34], [ox + 9, sea - 21], [ox + 24, sea - 16], [ox + 33, sea - 6], [ox + 46, sea]], 2, sea);
-    ridge([[ox - 36, sea - 5], [ox - 22, sea - 10], [ox - 13, sea - 25], [ox - 5, sea - 35], [ox - 1, sea - 12], [ox + 4, sea - 1]], 3, sea);
-    ridge([[ox - 21, sea - 7], [ox - 13, sea - 21], [ox - 6, sea - 33], [ox - 5, sea - 14], [ox - 8, sea - 2]], 4, sea);
-    ridge([[ox + 11, sea - 11], [ox + 23, sea - 13], [ox + 30, sea - 5], [ox + 34, sea - 1]], 3, sea);
-    // Rim light on the peak and the left ledge only.
-    [[-13, -29], [-12, -30], [-11, -31], [-10, -32], [-9, -33], [-8, -34], [-7, -35], [-6, -36], [-5, -37], [-4, -37]]
-      .forEach(function (p) { put(ox + p[0], sea + p[1], 6); put(ox + p[0], sea + p[1] + 1, 5); });
-    for (var i = -35; i < -23; i++) put(ox + i, sea - 9 - Math.floor((i + 35) / 4), 5);
-    // Waterline, then the reflection in broken strokes.
-    for (i = -46; i < 48; i++) if ((i + 50) % 17 > 2) put(ox + i, sea, i < 6 ? 4 : 3);
-    [[2, 30, 3], [4, 22, 3], [6, 25, 2], [8, 14, 2], [10, 17, 2]].forEach(function (r) {
-      for (var i = -r[1]; i < r[1] - 6; i++) if ((i + r[0] * 5 + 90) % 13 > 3) put(ox + i, sea + r[0], r[2]);
+    // Night, in uneven steps: darkest overhead.
+    for (x = 0; x < w; x++) {
+      var step = Math.round(h * 0.2) + Math.floor(noise((x / 23 | 0) + 5) * 3) * 2;
+      for (y = 0; y < h; y++) put(x, y, y < step ? 0 : 1);
+      if (noise((x / 29 | 0) + 90) > 0.5) put(x, step - 3, 1);
+    }
+    // Aurora: one ribbon, a thin bright hem and a veil that thins out upward.
+    for (x = 0; x < w; x++) {
+      var u = x / w, hem = Math.round(h * (0.42 - 0.2 * Math.sin(u * 5.2 + 0.5) - 0.045 * Math.sin(u * 17)));
+      var body = h * (0.05 + 0.15 * Math.pow(Math.sin(u * 7.3 + 1), 2)) * Math.min(1, u * 9, (1 - u) * 9);
+      for (y = 0; y < body * 1.35; y++) {
+        // Slanted strokes, solid at the hem and scarcer with height.
+        if (noise(((x + y * 2 + 60) / 9 | 0) * 31 + y * 977) > y / (body * 1.35) * 1.15 - 0.3) put(x, hem - y, 2);
+      }
+      var glow = Math.min(3, Math.round(body / 4 * noise((x / 5 | 0) + 700) * 2));
+      for (y = 1; y <= glow; y++) put(x, hem - y, 3);
+    }
+    // Far ice. One tone, a broken rim where the light catches.
+    for (x = 0; x < w; x++) {
+      var r = 3 + 3.2 * Math.sin(x / 31 + 1) + 2.4 * Math.sin(x / 13) + 2 * noise((x / 9 | 0) + 40);
+      r = Math.max(1, Math.round(r * k / 2) * 2);
+      for (y = 0; y < r; y++) put(x, sea - 1 - y, 2);
+      if (r > 5 && noise((x / 6 | 0) + 60) > 0.45) put(x, sea - r, 3);
+    }
+    var sky = px.slice();
+    PLANES.forEach(plane);
+    CRACKS.forEach(crack);
+    // Rim light: the first lit pixel under the sky on faces that look right.
+    for (y = 1; y < sea - 1; y++) for (x = 1; x < w - 1; x++) {
+      var c = px[y * w + x];
+      if (berg[y * w + x] && !berg[(y - 1) * w + x] && c >= 4 && c < 6 &&
+          noise((x / 4 | 0) * 7 + y) > 0.25) put(x, y, 6);
+    }
+    // The ruin shelf, left: a ledge, two broken posts, the lantern.
+    var lx = Math.round(w < 260 ? w * 0.17 : w * 0.27), top = sea - Math.round(9 * k), deck = Math.round(28 * k);
+    for (x = -deck - 2; x < deck + 2; x++) for (y = top - 1; y < sea; y++) put(lx + x, y, 1);
+    for (y = 1; y < 6 * k; y++) for (x = -deck - (y >> 1); x < deck + (y >> 1); x++) put(lx + x, sea - 6 * k + y | 0, 2);
+    for (x = -deck; x < deck; x++) {
+      for (y = top + (x > deck * 0.6 ? 2 : x < -deck * 0.75 ? 3 : 0); y < sea; y++) {
+        put(lx + x, y, y - top < 2 + noise((x / 6 | 0) + 260) * 4 * k && x > -deck * 0.6 ? 3 : 2);
+      }
+      y = top + (x > deck * 0.6 ? 2 : x < -deck * 0.75 ? 3 : 0);
+      put(lx + x, y, x > -deck * 0.6 ? 4 : 3);
+    }
+    function post(at, tall, wide) {
+      for (var j = 0; j < wide; j++) for (var q = 1; q <= tall - (j === 0 ? 2 : j === wide - 1 ? 1 : 0); q++) {
+        put(lx + at + j, top - q, j === wide - 1 ? 3 : 2);
+      }
+      for (j = -1; j <= wide; j++) put(lx + at + j, top - 1, j > wide - 2 ? 4 : 3);
+    }
+    post(Math.round(-19 * k), Math.round(15 * k), Math.max(3, Math.round(5 * k)));
+    post(Math.round(-8 * k), Math.round(8 * k), Math.max(3, Math.round(5 * k)));
+    // A pennant on the tall post.
+    var fx = lx + Math.round(-19 * k) + 2, fy = top - Math.round(15 * k);
+    for (i = 0; i < 5; i++) put(fx, fy - i, 3);
+    [[1, 0, 5], [1, 1, 4], [1, 2, 2]].forEach(function (p) { for (i = 0; i < p[2]; i++) put(fx + p[0] + i, fy - 4 + p[1], 8); });
+    // Lantern pole and arm.
+    var px0 = lx + Math.round(5 * k), tall = Math.round(14 * k);
+    for (i = 1; i <= tall; i++) put(px0, top - i, 3);
+    for (i = 1; i < 5; i++) put(px0 + i, top - tall, 3);
+    put(px0 + 4, top - tall + 1, 3);
+    var lamp = [px0 + 3, top - tall + 2];
+    // Water: two dark steps, long quiet strokes.
+    for (y = sea; y < h; y++) for (x = 0; x < w; x++) put(x, y, y > h - 6 + noise((x / 19 | 0) + 300) * 3 ? 0 : 1);
+    return { px: px, sky: sky, sea: sea, ox: ox, k: k, lamp: lamp, top: top };
+  }
+
+  var DIM = [1, 1, 2, 2, 3, 4, 4, 7, 2];
+  // One frame. t counts slow ticks; t = 0 is the still picture.
+  function frame(s, w, h, t) {
+    var px = s.px.slice(), sea = s.sea, x, y, i;
+    function put(x, y, c) { if (x >= 0 && x < w && y >= 0 && y < h) px[y * w + x] = c; }
+    function clear(x, y) { return y >= 0 && y < sea && x >= 0 && x < w && s.px[y * w + x] < 2; }
+    // Stars: most are one pixel, a few are a three-pixel cross.
+    var n = Math.round(w / 7);
+    for (i = 0; i < n; i++) {
+      x = Math.floor((i + noise(i + 11)) * w / n);
+      y = Math.floor(noise(i + 911) * noise(i + 1511) * sea * 0.86) + 1;
+      if (!clear(x, y)) continue;
+      var big = i % 9 === 4, beat = (t + Math.floor(noise(i + 77) * 24)) % 24;
+      if (big && clear(x - 1, y) && clear(x + 1, y) && clear(x, y - 1) && clear(x, y + 1)) {
+        var arm = beat < 3 ? 2 : 3;
+        put(x - 1, y, arm); put(x + 1, y, arm); put(x, y - 1, arm); put(x, y + 1, arm);
+        put(x, y, beat < 3 ? 4 : 6);
+      } else put(x, y, beat < 2 ? 2 : [3, 4, 3, 6, 3, 5][i % 6]);
+    }
+    // Reflection: the berg folded down, one tone lower, cut into strokes.
+    for (y = sea + 1; y < h - 3; y++) {
+      var d = y - sea, from = sea - 1 - Math.round(d * 2.6), drift = Math.round(Math.sin(d * 1.7 + t * 0.5) * (1 + d / 7));
+      if (from < 0) break;
+      for (x = 0; x < w; x++) {
+        var c = s.px[from * w + Math.min(w - 1, Math.max(0, x + drift))];
+        if (c < 2 || c === 8) continue;
+        var run = (x + d * 13 + (d % 2 ? t : -t) % 40 + 400) % (15 + d % 5);
+        if (d > 1 && run < 3 + d / 2.2) continue;
+        if (c === s.sky[from * w + x] && d % 3) continue;
+        put(x, y, DIM[c]);
+      }
+    }
+    // Loose strokes on open water.
+    for (i = 0; i < w / 26; i++) {
+      x = Math.floor(noise(i + 31) * w) + (i % 2 ? 1 : -1) * (Math.floor(t / 4) % 3);
+      y = sea + 3 + Math.floor(noise(i + 131) * (h - sea - 9));
+      for (var q = 0; q < 5 + noise(i + 231) * 13; q++) if (x + q < w && x + q >= 0 && px[y * w + x + q] < 2) put(x + q, y, 2);
+    }
+    // Foam where ice meets water.
+    for (x = 0; x < w; x++) {
+      var above = s.px[(sea - 1) * w + x], lit = above >= 4;
+      if (above >= 2 && above !== s.sky[(sea - 1) * w + x] || lit) {
+        if ((x + Math.floor(t / 3)) % 11 > 1) put(x, sea, lit ? 6 : 4);
+      } else if ((x + 3) % 13 > 4) put(x, sea, 2);
+    }
+    // The lantern, its pool on the ledge, its broken line on the water.
+    var l = s.lamp, low = t % 17 === 5 || t % 17 === 6;
+    put(l[0] + 1, l[1], 8); put(l[0], l[1] + 1, 7); put(l[0] + 1, l[1] + 1, 7); put(l[0] + 2, l[1] + 1, 7);
+    put(l[0], l[1] + 2, 7); put(l[0] + 1, l[1] + 2, low ? 7 : 6); put(l[0] + 2, l[1] + 2, 7); put(l[0] + 1, l[1] + 3, 8);
+    [[-2, 2], [4, 2], [1, 5], [-1, 0], [3, 0]].forEach(function (p) { if (!low && clear(l[0] + p[0], l[1] + p[1])) put(l[0] + p[0], l[1] + p[1], 8); });
+    for (i = -4; i < 6; i++) if (!(low && (i < -2 || i > 3))) put(l[0] + 1 + i, s.top, i < -2 || i > 3 ? 8 : 7);
+    for (y = sea + 1; y < h - 5; y += 2) {
+      var half = 3 - Math.floor((y - sea) / 4), sway = Math.round(Math.sin(y + t * 0.6));
+      for (i = -half; i <= half; i++) if ((i + y) % 3) put(l[0] + 1 + i + sway, y, half > 1 ? 7 : 8);
+    }
+    // Floes in front, dark, holding the corners.
+    [[52, 58, 6, 2], [-14, 92, 13, 1], [w - 128, 62, 6, 4], [w - 84, 104, 12, 3]].forEach(function (f) {
+      var wide = Math.round(f[1] * Math.max(0.6, s.k)), tall = Math.round(f[2] * Math.max(0.7, s.k));
+      var at = f[0] > w / 2 ? w - Math.round((w - f[0]) * Math.max(0.6, s.k)) : Math.round(f[0] * s.k);
+      for (var j = 0; j < wide; j++) {
+        var e = Math.min(j, wide - j) / (wide * 0.22), up = Math.round(Math.min(1, e) * tall) - Math.floor(noise((j / 7 | 0) + f[3] * 50) * 3);
+        for (var q = 0; q < up; q++) put(at + j, h - 1 - q, 0);
+        if (up > 1) put(at + j, h - up, noise((j / 5 | 0) + f[3] * 90) > 0.72 ? 3 : 2);
+        if (up > 5 && noise((j / 6 | 0) + f[3] * 130) > 0.55) put(at + j, h - up + 2 + (j / 6 | 0) % 2, 1);
+      }
     });
-    [[0.06, 5, 18], [0.17, 9, 12], [0.3, 3, 15], [0.38, 11, 20], [0.83, 4, 14], [0.9, 10, 17]].forEach(function (r) {
-      for (var i = 0; i < r[2]; i++) put((w * r[0] | 0) + i, sea + r[1], 2);
-    });
-    // A lantern on a floe, and what it lights.
-    var lx = Math.round(w * 0.24);
-    for (i = -9; i < 8; i++) { put(lx + i, sea + 1, i < -2 || i > 4 ? 3 : 4); put(lx + i + 1, sea + 2, 2); }
-    for (i = 1; i < 9; i++) put(lx, sea - i, 3);
-    put(lx + 1, sea - 8, 3); put(lx + 2, sea - 8, 3);
-    put(lx + 2, sea - 7, 7); put(lx + 3, sea - 7, 7); put(lx + 2, sea - 6, 7); put(lx + 3, sea - 6, 7);
-    put(lx + 2, sea, 6); put(lx + 3, sea, 6); put(lx + 1, sea + 4, 7); put(lx + 3, sea + 4, 7); put(lx + 2, sea + 6, 7);
     return px;
   }
-  var INK = ["#161221", "#211C2E", "#0F3A73", "#0773B3", "#09B0E0", "#24E1FF", "#8CFBFF", "#FFD700"];
-
-  return { FORMATS: FORMATS, detect: detect, build: build, write: write, fileName: fileName,
-    math: math, mathProblems: mathProblems, berg: berg, INK: INK };
+  return { INK: INK, still: still, frame: frame };
 })();
 </script>
 <script>
@@ -743,12 +1000,13 @@ var Core = (function () {
   function shown(tag, cls, text) { return draw(el(tag, cls), Core.math(text)); }
 
   // ---------- state ----------
-  var src = $("src"), PAGE = 30, limit = PAGE, now = null, timer = 0, ownTitle = false;
+  var src = $("src"), PAGE = 30, limit = PAGE, now = null, marks = null, timer = 0, ownTitle = false;
   src.placeholder = "Paste here.\n\nForce unit :: newton\n\nQ: Unit of force?\n* newton\n- joule\n- watt\n- pascal";
 
   function cardView(c) {
-    var li = el("li"), a;
-    li.append(el("p", "no", "CARD " + c.no + "  LINE " + c.line), shown("p", "q", c.q));
+    var li = el("li", marks.left.has(c) ? "left" : marks.look.has(c) ? "look" : ""), a, no = el("p", "no");
+    no.append(el("span", "", "CARD " + c.no), " ", el("span", "", "LINE " + c.line));
+    li.append(no, shown("p", "q", c.q));
     function answer(mark, text, cls, tag) {
       a = el("p", "a" + (cls ? " " + cls : ""));
       var t = shown("span", "", text);
@@ -786,18 +1044,25 @@ var Core = (function () {
     var text = src.value, status = $("status"), issues = $("issues"), cards = $("cards");
     var empty = !text.trim();
     now = empty ? null : Core.build(text, { format: $("format").value, fill: $("fill").value });
-    $("format").options[0].textContent = now && $("format").value === "auto" ? "Detect (" + Core.FORMATS[now.format] + ")" : "Detect";
+    $("format").options[0].textContent = now && $("format").value === "auto" ? "Detect (" + Core.FORMATS[now.format].replace("Columns: ", "") + ")" : "Detect";
     if (!ownTitle) $("title").value = now ? now.title : "";
     issues.replaceChildren();
     cards.replaceChildren();
     var skips = 0, warns = 0;
-    if (now) now.issues.forEach(function (p) { if (p.level === "skip") skips++; else warns++; });
+    marks = { left: new Set(), look: new Set() };
+    if (now) now.issues.forEach(function (p) {
+      if (p.level === "skip") skips++; else warns++;
+      if (p.card) (p.level === "skip" ? marks.left : marks.look).add(p.card);
+    });
     var n = now ? now.cards.length : 0;
-    status.className = empty ? "" : skips ? "skip" : warns ? "warn" : n ? "ok" : "skip";
-    status.textContent = empty ? "No cards yet."
-      : (n ? plural(n, "card") + " ready." : "No cards found.") +
-        (skips ? " " + skips + " left out." : "") + (warns ? " " + warns + " to look at." : "") +
-        (n && !skips && !warns ? " Clean." : "");
+    status.replaceChildren();
+    [["ready", n, "ready"], ["left", skips, "left out"], ["look", warns, "to look at"]].forEach(function (b) {
+      var lamp = el("span", "badge " + (b[1] ? b[0] : "none"));
+      lamp.append(el("b", "", b[1]), " " + b[2]);
+      status.append(lamp, " ");
+    });
+    $("none").hidden = n > 0;
+    $("none").textContent = empty ? "No cards yet." : "No cards found.";
     var d = $("drawn");
     d.hidden = !(now && (now.drawn || now.open));
     if (!d.hidden) {
@@ -822,7 +1087,7 @@ var Core = (function () {
     $("more").hidden = n <= limit;
     $("more").textContent = "Show " + Math.min(PAGE, n - limit) + " more of " + n;
     $("save").disabled = $("copy").disabled = $("rewrite").disabled = !n;
-    $("save").textContent = n ? "Download " + plural(n, "card") : "Download deck";
+    $("save").lastElementChild.textContent = n ? "Download " + plural(n, "card") : "Download deck";
     $("clear").disabled = !text;
   }
   function soon() { clearTimeout(timer); timer = setTimeout(function () { limit = PAGE; render(); }, 150); }
@@ -890,16 +1155,39 @@ var Core = (function () {
   [["(a)/(b)"], ["x^(n+1)"], ["F_(net)"], ["raiz(x)"], ["raiz n de (x)"], ["lim (x->a)"], ["lim (x->infinito)"], ["a -> b"]]
     .forEach(function (r) { $("notation").append(el("dt", "", r[0]), shown("dd", "", r[0])); });
 
-  // ---------- the strip ----------
+  // ---------- the scene ----------
+  // Four slow frames a second, only while it can be seen. One still frame if motion is unwanted.
+  var scene = $("scene"), pen = scene.getContext("2d"), art = null, tick = 0, clock = 0, seen = true;
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var inks = Scene.INK.map(function (c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); });
   function paint() {
-    var c = $("berg"), w = Math.ceil(c.clientWidth / 2), h = 56;
-    if (!w || c.width === w && c.dataset.done) return;
-    c.width = w; c.height = h; c.dataset.done = 1;
-    var g = c.getContext("2d"), px = Core.berg(w, h);
-    for (var i = 0; i < px.length; i++) { g.fillStyle = Core.INK[px[i]]; g.fillRect(i % w, i / w | 0, 1, 1); }
+    var px = Scene.frame(art, scene.width, scene.height, tick), img = pen.createImageData(scene.width, scene.height);
+    for (var i = 0; i < px.length; i++) {
+      var c = inks[px[i]];
+      img.data[i * 4] = c[0]; img.data[i * 4 + 1] = c[1]; img.data[i * 4 + 2] = c[2]; img.data[i * 4 + 3] = 255;
+    }
+    pen.putImageData(img, 0, 0);
   }
-  window.addEventListener("resize", paint);
-  paint();
+  function run() {
+    clearInterval(clock);
+    if (calm.matches) { tick = 0; paint(); }
+    else if (seen && !document.hidden) clock = setInterval(function () { tick++; paint(); }, 250);
+  }
+  function fit() {
+    // Two CSS pixels to one art pixel, always: the canvas is cut to size, never stretched.
+    var w = Math.ceil(document.documentElement.clientWidth / 2), h = window.matchMedia("(min-width:900px)").matches ? 72 : 48;
+    if (art && scene.width === w && scene.height === h) return;
+    scene.width = w; scene.height = h;
+    scene.style.width = w * 2 + "px";
+    art = Scene.still(w, h);
+    paint();
+  }
+  window.addEventListener("resize", fit);
+  document.addEventListener("visibilitychange", run);
+  calm.addEventListener("change", run);
+  if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; run(); }).observe(scene);
+  fit();
+  run();
   render(); // the browser may have kept the text over a reload
 })();
 </script>
