@@ -6,7 +6,26 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="THORN">
+    <meta name="theme-color" content="#211C2E">
     <title>Thorn</title>
+    <meta name="description" content="A cold climb. Your own flashcards keep you moving.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="THORN">
+    <meta property="og:url" content="https://thorn.qd.je/">
+    <meta property="og:title" content="THORN">
+    <meta property="og:description" content="A cold climb. Your own flashcards keep you moving.">
+    <meta property="og:image" content="https://thorn.qd.je/og-card.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="THORN">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="THORN">
+    <meta name="twitter:description" content="A cold climb. Your own flashcards keep you moving.">
+    <meta name="twitter:image" content="https://thorn.qd.je/og-card.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <!-- logo.png is copied from assets/ by build.sh -->
     <link rel="icon" type="image/png" href="logo.png">
     <style>
@@ -47,6 +66,18 @@
         window.addEventListener("load", function () {
             document.getElementById("glcanvas").focus();
         });
+    </script>
+    <script>
+        // Install and offline play (sw.js). Not inside a frame: a page that
+        // embeds the game should not store 23 MB for it.
+        if ("serviceWorker" in navigator && window.top === window) {
+            window.addEventListener("load", function () {
+                navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+                    .then(function () { return navigator.serviceWorker.ready; })
+                    .then(function (reg) { reg.active.postMessage("keep-music"); })
+                    .catch(function () { /* the game plays without it */ });
+            });
+        }
     </script>
 </body>
 </html>
