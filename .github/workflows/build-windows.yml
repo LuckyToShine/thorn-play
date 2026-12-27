@@ -1,0 +1,52 @@
+name: Build Windows app
+
+# Builds the portable app and keeps it as a workflow artifact.
+# It does not publish a release.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - desktop/**
+      - .github/workflows/build-windows.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build
+        run: cargo build --release --locked
+
+      # The window must open and still be there after 20 seconds.
+      - name: Start the app once
+        run: |
+          $app = Start-Process target/release/THORN.exe -PassThru
+          Start-Sleep -Seconds 20
+          $app.Refresh()
+          if ($app.HasExited) { throw "THORN closed by itself (code $($app.ExitCode))" }
+          if ($app.MainWindowTitle -ne 'THORN') { throw "Unexpected window: '$($app.MainWindowTitle)'" }
+          Stop-Process -Id $app.Id
+
+      # GitHub zips artifacts itself: this downloads as THORN-Windows.zip.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: THORN-Windows
+          path: desktop/target/release/THORN.exe
+          if-no-files-found: error
