@@ -1,0 +1,66 @@
+name: Build Windows app
+
+# Builds the portable app and keeps it as a workflow artifact.
+# It does not publish a release.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - desktop/**
+      - .github/workflows/build-windows.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build
+        run: cargo build --release --locked
+
+      # After 20 seconds the window must be there and show the title screen,
+      # found by its bright cyan (#24E1FF). A blank window fails.
+      - name: Start the app once
+        run: |
+          $app = Start-Process target/release/THORN.exe -PassThru
+          Start-Sleep -Seconds 20
+          $app.Refresh()
+          if ($app.HasExited) { throw "THORN closed by itself (code $($app.ExitCode))" }
+          if ($app.MainWindowTitle -ne 'THORN') { throw "Unexpected window: '$($app.MainWindowTitle)'" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $size = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Size
+          $shot = New-Object System.Drawing.Bitmap $size.Width, $size.Height
+          [System.Drawing.Graphics]::FromImage($shot).CopyFromScreen(0, 0, 0, 0, $size)
+          Stop-Process -Id $app.Id
+          $cyan = [System.Drawing.Color]::FromArgb(0x24, 0xE1, 0xFF).ToArgb()
+          $found = 0
+          for ($y = 0; $y -lt $size.Height; $y += 2) {
+            for ($x = 0; $x -lt $size.Width; $x += 2) {
+              if ($shot.GetPixel($x, $y).ToArgb() -eq $cyan) { $found++ }
+            }
+          }
+          Write-Output "::notice::Title screen: $found cyan samples on a $size screen"
+          if ($found -lt 200) { throw "The title screen did not show" }
+
+      # GitHub zips artifacts itself: this downloads as THORN-Windows.zip.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: THORN-Windows
+          path: desktop/target/release/THORN.exe
+          if-no-files-found: error
