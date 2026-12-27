@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Turn notes, Quizlet exports and Anki files into a deck for THORN.">
+<meta name="theme-color" content="#211C2E">
+<title>THORN: Deck builder</title>
+<link rel="icon" type="image/png" href="logo.png">
+<style>
+@font-face{font-family:BigBlue;src:url(BigBlueTerm437.ttf);font-display:swap}
+/* THORN's glacial ramp, the cool slates between its steps, and three warm accents. */
+:root{
+  --line:#161221;--void:#211C2E;--shadow:#0F3A73;--mid:#0773B3;--bright:#09B0E0;
+  --light:#24E1FF;--frost:#8CFBFF;
+  --abyss:#1B1728;--well:#151220;--cast:#120F1C;--slip:#1B233A;--slate:#19294E;
+  --gold:#FFD700;--crimson:#C83E4D;--crt:#33FF66;
+  color-scheme:dark;scrollbar-color:var(--mid) var(--well)}
+*{box-sizing:border-box;border-radius:0}
+[hidden]{display:none!important}
+html{background:var(--line);scroll-padding:16px 0 130px}
+/* Tier 1, the abyss: hard steps down from the scene, no gradient. */
+body{margin:0;color:var(--frost);font:16px/1.5 BigBlue,ui-monospace,Menlo,Consolas,monospace;
+  overflow-wrap:anywhere;-webkit-text-size-adjust:100%;background-color:var(--abyss);
+  background-image:linear-gradient(var(--line) 0 102px,var(--abyss) 102px 104px,var(--line) 104px 106px,transparent 106px)}
+::selection{background:var(--mid);color:var(--frost)}
+.wrap{max-width:1248px;margin:0 auto;padding:0 12px 24px;
+  padding:0 max(12px,env(safe-area-inset-right)) 24px max(12px,env(safe-area-inset-left))}
+#sky{overflow:hidden;background:var(--line);border-bottom:2px solid var(--shadow)}
+#scene{display:block;width:1280px;height:96px;image-rendering:pixelated}
+h1,h2,p,ol,ul,dl,dd{margin:0;padding:0}
+ol,ul{list-style:none}
+h1,h2{font-weight:normal;color:var(--light)}
+h1{display:flex;align-items:center;gap:12px;font-size:24px;line-height:24px;text-shadow:2px 2px 0 var(--shadow)}
+#crest{flex:none;width:40px;height:40px}
+h1 span span{display:block}
+h2{font-size:16px;line-height:24px;padding-bottom:10px;
+  border-bottom:2px solid var(--line);box-shadow:0 2px 0 var(--shadow);margin-bottom:2px}
+h2::before{content:"";display:inline-block;width:6px;height:12px;margin-right:10px;background:var(--bright);box-shadow:inset 0 2px 0 var(--frost),inset 0 -4px 0 var(--mid)}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 0 20px}
+header p{grid-column:1/3}
+.grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+
+/* Tier 2, the terminal: a stepped 4px slate frame, dark outline, hard cast shadow, four rivets. */
+.panel{position:relative;display:flex;flex-direction:column;gap:14px;margin:6px;padding:16px;min-width:0;
+  background-color:var(--void);
+  background-image:
+    linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),
+    linear-gradient(var(--gold),var(--gold)),linear-gradient(var(--gold),var(--gold)),
+    linear-gradient(var(--mid),var(--mid)),linear-gradient(var(--mid),var(--mid)),
+    linear-gradient(var(--mid),var(--mid)),linear-gradient(var(--mid),var(--mid));
+  background-repeat:no-repeat;
+  background-size:2px 2px,2px 2px,2px 2px,2px 2px,4px 4px,4px 4px,4px 4px,4px 4px;
+  background-position:left 6px top 6px,right 8px top 6px,left 6px bottom 8px,right 8px bottom 8px,
+    left 6px top 6px,right 6px top 6px,left 6px bottom 6px,right 6px bottom 6px;
+  box-shadow:inset 0 2px 0 var(--mid),inset 2px 0 0 var(--slate),inset -2px 0 0 var(--line),inset 0 -2px 0 var(--line),
+    -2px -2px 0 var(--shadow),2px -2px 0 var(--shadow),-2px 2px 0 var(--shadow),2px 2px 0 var(--shadow),
+    -4px 0 0 var(--shadow),4px 0 0 var(--shadow),0 -4px 0 var(--shadow),0 4px 0 var(--shadow),
+    -4px -4px 0 var(--line),4px -4px 0 var(--line),-4px 4px 0 var(--line),4px 4px 0 var(--line),
+    -6px 0 0 var(--line),6px 0 0 var(--line),0 -6px 0 var(--line),0 6px 0 var(--line),
+    8px 8px 0 var(--cast),10px 4px 0 var(--cast),4px 10px 0 var(--cast)}
+/* Weather: chips out of the frame, and a few caught edges. */
+.panel::before{content:"";position:absolute;inset:-4px;pointer-events:none;background-repeat:no-repeat;
+  background-image:linear-gradient(var(--line),var(--line)),linear-gradient(var(--bright),var(--bright)),
+    linear-gradient(var(--line),var(--line)),linear-gradient(var(--mid),var(--mid)),
+    linear-gradient(var(--line),var(--line)),linear-gradient(var(--mid),var(--mid));
+  background-size:8px 2px,22px 2px,2px 8px,2px 14px,12px 2px,30px 2px;
+  background-position:18% 0,24% 0,0 32%,0 37%,83% 100%,71% 100%}
+
+label,.label{display:block;color:var(--light)}
+/* Tier 3, the wells: cut into the panel. */
+textarea,input[type=text],select,.glass{color:var(--frost);background-color:var(--well);border:2px solid var(--shadow);
+  border-top-color:var(--cast);box-shadow:inset 0 2px 0 var(--cast),inset 0 8px 8px -4px rgba(18,15,28,.95),0 2px 0 var(--slate)}
+textarea,input[type=text],select{width:100%;font:inherit;padding:8px 10px;caret-color:var(--gold)}
+textarea{display:block;height:296px;min-height:160px;resize:vertical;tab-size:4;white-space:pre-wrap}
+select,input[type=text]{height:44px}
+select{appearance:none;-webkit-appearance:none;padding-right:40px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;cursor:pointer}
+option{background:var(--well);color:var(--frost)}
+.sel{position:relative;display:block;min-width:0}
+.sel .ic{position:absolute;right:8px;top:10px;pointer-events:none;color:var(--bright)}
+::placeholder{color:var(--bright);opacity:1}
+.fields{display:grid;gap:4px 14px;grid-template-columns:minmax(0,1fr)}
+.fields label{white-space:nowrap}
+.fields .sel,.fields input{margin-bottom:8px}
+
+.ic{flex:none;display:block;width:24px;height:24px;fill:currentColor}
+/* Buttons. The plain button is the quiet one; .go is the way forward; .ghost steps back. */
+button,.file span,.chip{--rim:var(--line);position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:44px;margin:2px;padding:8px 12px;font:inherit;text-align:center;text-decoration:none;white-space:nowrap;
+  color:var(--frost);background:var(--slate);border:0;cursor:pointer;
+  box-shadow:inset 0 0 0 2px var(--mid),-2px 0 0 var(--rim),2px 0 0 var(--rim),0 -2px 0 var(--rim),0 2px 0 var(--rim),2px 4px 0 var(--cast)}
+button:hover:enabled,.file:hover span,.chip:hover{box-shadow:inset 0 0 0 2px var(--light),-2px 0 0 var(--rim),2px 0 0 var(--rim),0 -2px 0 var(--rim),0 2px 0 var(--rim),2px 4px 0 var(--cast)}
+button:active:enabled,.file:active span,.chip:active{transform:translateY(2px)}
+.go{color:var(--line);
+  background:linear-gradient(var(--bright) 0,var(--bright) calc(100% - 8px),var(--mid) calc(100% - 8px),var(--mid) 100%);
+  box-shadow:inset 0 2px 0 var(--frost),inset 2px 0 0 var(--light),inset -2px 0 0 var(--mid),
+    -2px 0 0 var(--rim),2px 0 0 var(--rim),0 -2px 0 var(--rim),0 2px 0 var(--rim),2px 6px 0 var(--cast)}
+.go:hover:enabled,.go:focus-visible{--rim:var(--gold);
+  box-shadow:inset 0 2px 0 var(--frost),inset 2px 0 0 var(--light),inset -2px 0 0 var(--mid),
+    -2px 0 0 var(--rim),2px 0 0 var(--rim),0 -2px 0 var(--rim),0 2px 0 var(--rim),2px 6px 0 var(--cast)}
+.go:active:enabled{background:linear-gradient(var(--mid) 0,var(--mid) 4px,var(--bright) 4px);
+  box-shadow:inset 0 2px 0 var(--shadow),inset 2px 0 0 var(--mid),
+    -2px 0 0 var(--rim),2px 0 0 var(--rim),0 -2px 0 var(--rim),0 2px 0 var(--rim),2px 2px 0 var(--cast)}
+.ghost{color:var(--bright);background:transparent;box-shadow:none;padding:8px 12px}
+.ghost:hover:enabled{color:var(--frost);background:rgba(200,62,77,.16);box-shadow:inset 0 0 0 2px var(--crimson)}
+button:disabled{color:var(--mid);background:var(--void);cursor:default;
+  box-shadow:inset 0 0 0 2px var(--slate),-2px 0 0 var(--line),2px 0 0 var(--line),0 -2px 0 var(--line),0 2px 0 var(--line)}
+.ghost:disabled{background:transparent;box-shadow:none}
+.chip{min-height:40px;padding:6px 12px 6px 8px}
+.file{position:relative;display:inline-flex}
+.file input{position:absolute;inset:0;z-index:1;opacity:0;cursor:pointer;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.tools{gap:8px}
+.tools .ghost{margin-left:auto}
+.tools .go{order:1;flex:1 1 100%}
+:focus{outline:none}
+:focus-visible,.file input:focus-visible+span{outline:2px solid var(--gold);outline-offset:4px}
+.go:focus-visible{outline-offset:2px}
+textarea:focus,input[type=text]:focus,select:focus{border-color:var(--gold);outline:none}
+
+/* Telemetry: three lamps. */
+#status{display:grid;grid-template-columns:repeat(3,auto);gap:6px;padding:6px;background:var(--well);border:2px solid var(--shadow);border-top-color:var(--cast)}
+.badge{--lamp:var(--crt);padding:4px 5px 6px;text-align:center;white-space:nowrap;
+  background:var(--line);box-shadow:inset 0 0 0 2px var(--slate),inset 0 -4px 0 -2px var(--lamp);line-height:22px}
+.badge b{display:block;font-weight:normal}
+.badge b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;background:var(--lamp);box-shadow:inset -2px -2px 0 rgba(22,18,33,.45)}
+.badge.ready{color:var(--crt)}
+.badge.left{--lamp:var(--crimson)}
+.badge.look{--lamp:var(--gold);color:var(--gold)}
+.badge.none{--lamp:var(--shadow);color:var(--bright)}
+
+/* Alerts: one bar of colour, then quiet. */
+#issues{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:264px;overflow:auto;padding:2px}
+#issues button{--bar:var(--gold);--tint:rgba(255,215,0,.05);display:block;width:100%;min-height:0;margin:0;padding:6px 10px 6px 13px;text-align:left;
+  white-space:normal;line-height:22px;background:linear-gradient(var(--tint),var(--tint)),var(--line);
+  box-shadow:inset 3px 0 0 var(--bar),inset 0 0 0 1px var(--slate)}
+#issues button:hover{box-shadow:inset 3px 0 0 var(--bar),inset 0 0 0 1px var(--mid)}
+#issues button:active{transform:none}
+#issues button:focus-visible{outline-offset:0}
+#issues .skip{--bar:var(--crimson);--tint:rgba(200,62,77,.1)}
+#issues b{font-weight:normal;color:var(--light)}
+#drawn{padding:6px 10px 6px 13px;line-height:22px;background:linear-gradient(rgba(255,215,0,.05),rgba(255,215,0,.05)),var(--line);
+  box-shadow:inset 3px 0 0 var(--gold),inset 0 0 0 1px var(--slate)}
+
+/* The readout: a well with cards in it, under scanlines. */
+.glass{position:relative;padding:12px 14px 14px 12px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.glass::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(rgba(140,251,255,.07) 0 1px,transparent 1px 4px)}
+#none{padding:20px 8px;text-align:center;color:var(--bright)}
+#cards{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+/* Tier 4, the slips: index cards lying on the glass. */
+#cards>li{--mark:var(--crt);position:relative;padding:8px 12px 10px 22px;background:var(--slip);
+  box-shadow:inset 0 2px 0 var(--mid),inset 0 0 0 2px var(--shadow),2px 2px 0 var(--cast),4px 4px 0 var(--cast)}
+#cards>li::before,#cards>li::after{content:"";position:absolute;left:6px;width:6px;background:var(--mark);box-shadow:inset -2px 0 0 rgba(22,18,33,.35)}
+#cards>li::before{top:8px;bottom:20px}
+#cards>li::after{height:8px;bottom:8px}
+#cards .look{--mark:var(--gold)}
+#cards .left{--mark:var(--crimson)}
+#cards .no{display:flex;justify-content:space-between;color:var(--bright);line-height:22px;padding-bottom:4px;border-bottom:2px solid var(--slate)}
+#cards .q{margin:4px 0;color:var(--light);line-height:1.8}
+#cards .a{display:flex;gap:10px;align-items:baseline;line-height:1.7}
+#cards .a>i{flex:none;width:1ch;font-style:normal;color:var(--bright)}
+#cards .right,#cards .right>i{color:var(--crt)}
+#cards .tag{color:var(--gold)}
+#cards .e{margin-top:6px;padding-top:6px;border-top:2px solid var(--slate)}
+.frac{display:inline-block;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.35;margin:0 2px}
+.frac>.t,.frac>.b{display:block;padding:0 4px}
+.frac>.t{border-bottom:2px solid currentColor}
+sup,sub{font-size:.78em;line-height:0}
+.root{display:inline-block;vertical-align:middle;line-height:1.35}
+.root>.r{display:inline-block;vertical-align:middle;border-top:2px solid currentColor;padding:1px 3px 0}
+
+details{border-top:2px solid var(--line);box-shadow:inset 0 2px 0 var(--slate);padding-top:8px}
+summary{display:flex;align-items:center;gap:8px;min-height:36px;color:var(--light);cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .ic{width:12px;height:12px;color:var(--bright);transform:rotate(-90deg)}
+details[open]>summary .ic{transform:none}
+summary:hover{color:var(--frost)}
+#notation,#syntax{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 16px;margin:4px 0 6px;align-items:center}
+#syntax{grid-template-columns:auto minmax(0,1fr)}
+#notation dt,#syntax dt{color:var(--frost)}
+#notation dd,#syntax dd{color:var(--light)}
+
+.dock{position:sticky;bottom:0;z-index:2;margin-top:22px;background:linear-gradient(transparent 0 14px,var(--abyss) 14px);
+  padding-bottom:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.dock .panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 10px}
+.dock #save{grid-column:1;grid-row:1}
+.dock #copy{grid-column:2;grid-row:1}
+.dock #said{grid-column:1/3;grid-row:2;line-height:20px;color:var(--bright)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:379px){#crest,.chip .ic,#save .ic,#rewrite .ic{display:none}.chip{padding:6px 10px}}
+@media (min-width:900px){
+  #scene{height:144px}
+  body{background-image:linear-gradient(var(--line) 0 150px,var(--abyss) 150px 152px,var(--line) 152px 154px,transparent 154px)}
+  h1{font-size:32px}
+  h1 span span{display:inline}
+  .wrap{padding:0 32px 24px}
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  textarea{height:248px}
+  .dock .panel{grid-template-columns:minmax(0,1fr) auto minmax(300px,auto);align-items:center;padding:12px 16px}
+  .dock #said{grid-column:1;grid-row:1}
+  .dock #save{grid-column:3}
+}
+/* One-line toolbar, fields and badges need the full two-column width. */
+@media (min-width:1280px){
+  .tools{flex-wrap:nowrap}
+  .tools .go{order:0;flex:1 1 auto;padding:8px}
+  .tools .ghost{padding:8px}
+  .badge{padding:4px 8px 6px;line-height:24px}
+  .badge b{display:inline}
+  .fields{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 14px}
+  .fields .sel,.fields input{margin-bottom:0}
+}
+@media (max-width:479px){.dock button{padding:8px 4px;gap:8px}}
+@media (prefers-reduced-motion:reduce){button:active:enabled,.file:active span,.chip:active{transform:none}}
+</style>
+</head>
+<body>
+<div id="sky"><canvas id="scene" width="640" height="72" aria-hidden="true"></canvas></div>
+<div class="wrap">
+<header>
+  <h1><svg id="crest" viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0773B3" d="M3 1h14v1H3zM2 2h1v1H2zM1 3h1v1H1zM1 4h1v1H1zM1 5h1v1H1zM1 6h1v1H1zM1 7h1v1H1zM1 8h1v1H1zM1 9h1v1H1zM1 10h1v1H1zM1 11h1v1H1zM1 12h1v1H1zM1 13h1v1H1zM1 14h1v1H1zM1 15h1v1H1zM1 16h1v1H1zM1 17h1v1H1z"/><path fill="#0F3A73" d="M3 2h14v1H3zM2 3h16v1H2zM2 4h3v1H2zM7 4h11v1H7zM2 5h3v1H2zM8 5h10v1H8zM2 6h3v1H2zM8 6h10v1H8zM2 7h3v1H2zM13 7h5v1H13zM2 8h3v1H2zM15 8h3v1H15zM2 9h3v1H2zM11 9h2v1H11zM16 9h2v1H16zM2 10h3v1H2zM8 10h5v1H8zM16 10h2v1H16zM2 11h3v1H2zM8 11h5v1H8zM16 11h2v1H16zM2 12h3v1H2zM7 12h6v1H7zM16 12h2v1H16zM2 13h3v1H2zM16 13h2v1H16zM2 14h3v1H2zM15 14h3v1H15zM2 15h3v1H2zM13 15h5v1H13zM2 16h3v1H2zM8 16h10v1H8zM2 17h3v1H2zM8 17h10v1H8zM3 18h3v1H3zM9 18h8v1H9z"/><path fill="#161221" d="M17 2h1v1H17zM18 3h1v1H18zM18 4h1v1H18zM18 5h1v1H18zM18 6h1v1H18zM18 7h1v1H18zM18 8h1v1H18zM18 9h1v1H18zM18 10h1v1H18zM18 11h1v1H18zM18 12h1v1H18zM18 13h1v1H18zM18 14h1v1H18zM18 15h1v1H18zM18 16h1v1H18zM18 17h1v1H18zM2 18h1v1H2zM17 18h1v1H17zM3 19h14v1H3z"/><path fill="#8CFBFF" d="M5 4h2v1H5zM5 5h2v1H5zM5 6h2v1H5zM5 7h8v1H5zM5 8h9v1H5zM5 9h2v1H5zM13 9h2v1H13zM5 10h2v1H5zM13 10h2v1H13zM5 11h2v1H5zM13 11h2v1H13zM5 12h2v1H5zM13 12h2v1H13zM5 13h9v1H5zM5 14h8v1H5zM5 15h2v1H5zM5 16h2v1H5zM5 17h2v1H5z"/><path fill="#161221" d="M7 5h1v1H7zM7 6h1v1H7zM14 8h1v1H14zM7 9h4v1H7zM15 9h1v1H15zM7 10h1v1H7zM15 10h1v1H15zM7 11h1v1H7zM15 11h1v1H15zM15 12h1v1H15zM14 13h2v1H14zM13 14h2v1H13zM7 15h6v1H7zM7 16h1v1H7zM7 17h1v1H7zM6 18h3v1H6z"/></svg><span><span>DECK</span> <span>BUILDER</span></span></h1>
+  <a class="chip" href="./"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h2v1H4zM3 2h2v1H3zM2 3h2v1H2zM1 4h2v1H1zM0 5h11v1H0zM0 6h11v1H0zM1 7h2v1H1zM2 8h2v1H2zM3 9h2v1H3zM4 10h2v1H4z"/></svg>Back to THORN</a>
+  <p>Paste what you have. Check it. Take the deck. Nothing leaves this page.</p>
+</header>
+<main>
+  <div class="grid">
+    <section class="panel" aria-labelledby="h-in">
+      <h2 id="h-in">SOURCE</h2>
+      <label for="src">Notes, Quizlet export, Anki file or THORN deck</label>
+      <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="status"></textarea>
+      <div class="row tools">
+        <label class="file"><input type="file" id="file" accept=".txt,.csv,.tsv,text/plain,text/csv" aria-label="Open a file"><span><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h4v1H1zM1 2h1v1H1zM4 2h1v1H4zM1 3h1v1H1zM4 3h6v1H4zM1 4h1v1H1zM9 4h1v1H9zM1 5h1v1H1zM9 5h1v1H9zM1 6h1v1H1zM3 6h9v1H3zM1 7h2v1H1zM11 7h1v1H11zM1 8h2v1H1zM10 8h1v1H10zM1 9h1v1H1zM9 9h2v1H9zM1 10h9v1H1z"/></svg>Open a file</span></label>
+        <button type="button" id="rewrite" class="go" disabled><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h2v1H5zM5 1h2v1H5zM2 2h1v1H2zM5 2h2v1H5zM9 2h1v1H9zM3 3h1v1H3zM5 3h2v1H5zM8 3h1v1H8zM4 4h4v1H4zM0 5h12v1H0zM0 6h12v1H0zM4 7h4v1H4zM3 8h1v1H3zM5 8h2v1H5zM8 8h1v1H8zM2 9h1v1H2zM5 9h2v1H5zM9 9h1v1H9zM5 10h2v1H5zM5 11h2v1H5z"/></svg>Turn into THORN deck</button>
+        <button type="button" id="clear" class="ghost" disabled>Clear</button>
+      </div>
+      <div class="fields">
+        <label for="format">Format</label>
+        <span class="sel"><select id="format">
+          <option value="auto">Detect</option>
+          <option value="thorn">THORN deck</option>
+          <option value="notes">Notes</option>
+          <option value="tab">Columns: tab</option>
+          <option value="comma">Columns: comma</option>
+          <option value="semicolon">Columns: semicolon</option>
+          </select><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h2v1H1zM9 3h2v1H9zM1 4h3v1H1zM8 4h3v1H8zM2 5h3v1H2zM7 5h3v1H7zM3 6h6v1H3zM4 7h4v1H4zM5 8h2v1H5z"/></svg></span>
+        <label for="fill">Missing wrong answers</label>
+        <span class="sel"><select id="fill">
+          <option value="draw">Draw from other cards</option>
+          <option value="game">Leave to the game</option>
+          <option value="typed">Type the answer instead</option>
+          </select><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h2v1H1zM9 3h2v1H9zM1 4h3v1H1zM8 4h3v1H8zM2 5h3v1H2zM7 5h3v1H7zM3 6h6v1H3zM4 7h4v1H4zM5 8h2v1H5z"/></svg></span>
+        <label for="title">Deck title</label>
+        <input type="text" id="title" maxlength="80" autocomplete="off">
+      </div>
+      <details>
+        <summary><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h2v1H1zM9 3h2v1H9zM1 4h3v1H1zM8 4h3v1H8zM2 5h3v1H2zM7 5h3v1H7zM3 6h6v1H3zM4 7h4v1H4zM5 8h2v1H5z"/></svg>Math notation</summary>
+        <dl id="notation"></dl>
+      </details>
+      <details>
+        <summary><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h2v1H1zM9 3h2v1H9zM1 4h3v1H1zM8 4h3v1H8zM2 5h3v1H2zM7 5h3v1H7zM3 6h6v1H3zM4 7h4v1H4zM5 8h2v1H5z"/></svg>Deck lines</summary>
+        <dl id="syntax">
+          <dt>Q:</dt><dd>Question. One line.</dd>
+          <dt>*</dt><dd>Right answer. One per card.</dd>
+          <dt>-</dt><dd>Wrong answer. Three per card.</dd>
+          <dt>=</dt><dd>Typed answer. Split spellings with |.</dd>
+          <dt>E:</dt><dd>Explanation, shown after a miss.</dd>
+          <dt>Blank line</dt><dd>Next card.</dd>
+        </dl>
+      </details>
+    </section>
+    <section class="panel" aria-labelledby="h-out">
+      <h2 id="h-out">CHECK</h2>
+      <p id="status" role="status"></p>
+      <p id="drawn" hidden></p>
+      <ul id="issues" aria-label="Problems" hidden></ul>
+      <div class="glass">
+        <p id="none">No cards yet.</p>
+        <ol id="cards" aria-label="Cards"></ol>
+        <button type="button" id="more" hidden></button>
+      </div>
+    </section>
+  </div>
+  <div class="dock"><div class="panel">
+    <button type="button" id="save" class="go" disabled><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h2v1H5zM5 1h2v1H5zM5 2h2v1H5zM5 3h2v1H5zM1 4h2v1H1zM5 4h2v1H5zM9 4h2v1H9zM2 5h2v1H2zM5 5h2v1H5zM8 5h2v1H8zM3 6h6v1H3zM4 7h4v1H4zM5 8h2v1H5zM0 9h2v1H0zM10 9h2v1H10zM0 10h2v1H0zM10 10h2v1H10zM0 11h12v1H0z"/></svg><span>Download deck</span></button>
+    <button type="button" id="copy" disabled><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h8v1H0zM0 1h1v1H0zM7 1h1v1H7zM0 2h1v1H0zM7 2h1v1H7zM0 3h1v1H0zM3 3h9v1H3zM0 4h1v1H0zM3 4h1v1H3zM11 4h1v1H11zM0 5h1v1H0zM3 5h1v1H3zM5 5h5v1H5zM11 5h1v1H11zM0 6h1v1H0zM3 6h1v1H3zM11 6h1v1H11zM0 7h4v1H0zM5 7h5v1H5zM11 7h1v1H11zM3 8h1v1H3zM11 8h1v1H11zM3 9h1v1H3zM5 9h3v1H5zM11 9h1v1H11zM3 10h1v1H3zM11 10h1v1H11zM3 11h9v1H3z"/></svg>Copy</button>
+    <p id="said" role="status">In THORN: Decks, Load new deck.</p>
+  </div></div>
+</main>
+</div>
+
+<script id="core">
+"use strict";
+// Pure half: text in, cards and problems out. No DOM, so it can be tested alone.
+// The deck rules mirror THORN's own importer (build v0.7.0-10).
+var Core = (function () {
+  var FORMATS = { thorn: "THORN deck", notes: "Notes", tab: "Columns: tab",
+    comma: "Columns: comma", semicolon: "Columns: semicolon", pipe: "Columns: pipe",
+    colon: "Columns: colon", space: "Columns: space" };
+  var SEPARATORS = { tab: "\t", comma: ",", semicolon: ";", pipe: "|", colon: ":", space: " " };
+
+  function clean(s) {
+    return String(s).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").replace(/\u0000/g, "");
+  }
+  function flat(s) { return String(s).replace(/\s+/g, " ").trim(); }
+  function key(s) { return flat(s).toLowerCase(); }
+  function card(line, q) {
+    return { line: line, q: q || "", right: [], wrong: [], typed: [], expl: [], drawn: [], notes: [] };
+  }
+
+  // ---------- format ----------
+  function ankiSeparator(text) {
+    var m = /^#separator:(.+)$/im.exec(text.slice(0, 2000));
+    if (!m) return null;
+    var v = m[1].trim().toLowerCase();
+    if (SEPARATORS[v]) return v;
+    for (var k in SEPARATORS) if (SEPARATORS[k] === v) return k;
+    return null;
+  }
+  function detect(text) {
+    text = clean(text);
+    var sep = ankiSeparator(text);
+    if (sep) return sep;
+    if (/^[ \t]*q:/im.test(text)) {
+      return /^[ \t]*[ar]:/im.test(text) && !/^[ \t]*[*=]/m.test(text) ? "notes" : "thorn";
+    }
+    if (/^[ \t]*p:/im.test(text) && /^[ \t]*[ar]:/im.test(text)) return "notes";
+    var lines = text.split("\n").filter(function (l) { return l.trim() && !/^\s*#/.test(l); });
+    if (!lines.length) return "thorn";
+    function share(re) {
+      return lines.filter(function (l) { return re.test(l); }).length / lines.length;
+    }
+    if (share(/\S.*\t.*\S/) >= 0.5) return "tab";
+    if (share(/::/) >= 0.5) return "notes";
+    var best = null;
+    ["comma", "semicolon"].forEach(function (f) {
+      var rows = table(text, f).rows.filter(function (r) { return r.cells.length > 1; });
+      var all = table(text, f).rows.length;
+      if (!all || rows.length / all < 0.8) return;
+      var n = {}, top = 0;
+      rows.forEach(function (r) { n[r.cells.length] = (n[r.cells.length] || 0) + 1; });
+      for (var k in n) top = Math.max(top, n[k]);
+      // Prose has commas too: ask for a header, quotes, or columns that line up.
+      var sure = header(rows[0].cells) || (/^"|"[,;]"/m.test(text));
+      if (sure || (top / rows.length >= 0.9 && share(/\s[-\u2013\u2014]\s|:\s/) < 0.5)) {
+        if (!best || rows.length > best.n) best = { f: f, n: rows.length };
+      }
+    });
+    return best ? best.f : "notes";
+  }
+
+  // ---------- columns ----------
+  // Quoted fields may hold separators, line breaks and doubled quotes.
+  function table(text, format) {
+    var sep = SEPARATORS[format], rows = [], bad = [], i = 0, line = 1, n = text.length;
+    while (i < n) {
+      var start = line, cells = [], done = false;
+      if (text[i] === "#" && !rows.length) { // Anki file headers and comments
+        while (i < n && text[i] !== "\n") i++;
+        i++; line++;
+        continue;
+      }
+      while (!done) {
+        var cell = "", quoted = false;
+        while (i < n && text[i] === " " && sep !== " ") i++;
+        if (text[i] === '"') {
+          var j = i + 1, buf = "", closed = false, nl = 0;
+          while (j < n) {
+            if (text[j] === '"') {
+              if (text[j + 1] === '"') { buf += '"'; j += 2; continue; }
+              closed = true; j++;
+              break;
+            }
+            if (text[j] === "\n") nl++;
+            buf += text[j++];
+          }
+          var k = j;
+          while (k < n && text[k] === " " && sep !== " ") k++;
+          if (closed && (k >= n || text[k] === sep || text[k] === "\n")) {
+            cell = buf; quoted = true; i = k; line += nl;
+          } else if (!closed && format !== "tab") {
+            bad.push(start);
+          }
+        }
+        if (!quoted) while (i < n && text[i] !== sep && text[i] !== "\n") cell += text[i++];
+        cells.push(cell);
+        if (i >= n || text[i] === "\n") { i++; line++; done = true; } else i++;
+        // A separator at the very end leaves one empty last cell.
+        if (!done && i >= n) { cells.push(""); done = true; }
+      }
+      if (cells.some(function (c) { return c.trim(); })) rows.push({ line: start, cells: cells });
+    }
+    return { rows: rows, bad: bad };
+  }
+
+  var NAMES = { q: /^(question|term|front|prompt|pregunta|t[e\u00e9]rmino|frente|anverso)$/,
+    a: /^(answer|definition|back|right|correct|correct answer|respuesta|definici[o\u00f3]n|reverso|correcta)$/,
+    w: /^(wrong|incorrect|distractor|incorrecta|falsa)( (answer|option))?[ _-]*\d*$/,
+    t: /^(typed|type)$/, e: /^(explanation|explain|extra|explicaci[o\u00f3]n)$/ };
+  function header(cells) {
+    var map = cells.map(function (c) {
+      for (var k in NAMES) if (NAMES[k].test(key(c))) return k;
+      return "";
+    });
+    return map.indexOf("q") >= 0 && map.indexOf("a") >= 0 ? map : null;
+  }
+
+  var ENTITIES = { nbsp: " ", lt: "<", gt: ">", amp: "&", quot: '"', apos: "'", rarr: "->", times: "\u00d7", deg: "\u00b0" };
+  // Anki fields are HTML. Read as text only: nothing here ever reaches innerHTML.
+  function unhtml(s, notes) {
+    if (/<img\b|\[sound:/i.test(s)) notes.push("Picture or sound dropped. THORN decks are text.");
+    return s.replace(/\[sound:[^\]]*\]/gi, "")
+      .replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, "")
+      .replace(/<sup\b[^>]*>([^<]*)<\/sup>/gi, "^($1)")
+      .replace(/<sub\b[^>]*>([^<]*)<\/sub>/gi, "_($1)")
+      .replace(/<\/?(?:br|div|p|li|tr|h[1-6]|ul|ol|table)\b[^>]*>/gi, "\n")
+      .replace(/<\/?(?:span|b|i|u|em|strong|s|small|font|a|img|td|th|tbody|thead|code|pre|hr|sup|sub|anki-mathjax)\b[^>]*>/gi, "")
+      .replace(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z]+));/gi, function (m, d, h, name) {
+        if (name) return ENTITIES.hasOwnProperty(name.toLowerCase()) ? ENTITIES[name.toLowerCase()] : m;
+        var c = d ? parseInt(d, 10) : parseInt(h, 16);
+        return c > 0 && c <= 0x10FFFF && !(c >= 0xD800 && c < 0xE000) ? String.fromCodePoint(c) : m;
+      })
+      .replace(/\\\(|\\\)|\\\[|\\\]/g, "");
+  }
+
+  function parseTable(text, format) {
+    var t = table(text, format), out = { cards: [], issues: [], title: "" };
+    t.bad.forEach(function (l) { out.issues.push({ level: "warn", line: l, msg: 'A quote (") is never closed.' }); });
+    var skip = {}, m, re = /^#(tags|deck|notetype|guid) column:(\d+)/gim, head = text.slice(0, 2000);
+    while ((m = re.exec(head))) skip[m[2] - 1] = true;
+    var html = /^#html:true/im.test(head) || /<(br|div|b|i|img|sub|sup|span)\b[^>]*>|&nbsp;|&[lg]t;/i.test(text);
+    var rows = t.rows, map = rows.length ? header(rows[0].cells) : null;
+    if (map) rows = rows.slice(1);
+    rows.forEach(function (r) {
+      var c = card(r.line), cells = r.cells.filter(function (_, i) { return !skip[i]; });
+      if (html) cells = cells.map(function (x) { return unhtml(x, c.notes); });
+      var typed = false, a = "";
+      if (map) {
+        cells.forEach(function (x, i) {
+          var v = flat(x);
+          if (map[i] === "q") c.q = v;
+          else if (map[i] === "a") a = v;
+          else if (map[i] === "w") { if (v) c.wrong.push(v); }
+          else if (map[i] === "t") typed = typed || /^(typed|yes|true|1|x|s[i\u00ed])$/i.test(v);
+          else if (map[i] === "e") c.expl = lines(x);
+        });
+      } else {
+        // The game's own column order: term, definition, "typed", explanation.
+        c.q = flat(cells[0] || "");
+        a = flat(cells[1] || "");
+        var rest = cells.slice(2);
+        if (rest.length && (/^\s*typed\s*$/i.test(rest[0]) || (!rest[0].trim() && rest.length > 1))) {
+          typed = !!rest.shift().trim();
+        }
+        if (rest.length) c.expl = lines(rest.shift());
+        if (rest.some(function (x) { return x.trim(); })) c.notes.push("Extra columns left out.");
+      }
+      c.cloze = /\{\{c\d+::/.test(c.q);
+      if (a) (typed ? c.typed : c.right).push(a);
+      out.cards.push(c);
+    });
+    return out;
+  }
+  function lines(s) { return String(s).split("\n").map(flat).filter(Boolean); }
+
+  // ---------- THORN deck ----------
+  function parseThorn(text) {
+    var out = { cards: [], issues: [], title: "" }, cur = null;
+    text.split("\n").forEach(function (raw, i) {
+      var n = i + 1, t = raw.trim(), m;
+      if (!t) { cur = null; return; }
+      if (t[0] === "#") {
+        if ((m = /^#\s*title:\s*(.+)$/i.exec(t)) && !out.title) out.title = flat(m[1]);
+        return;
+      }
+      if ((m = /^q:(.*)$/i.exec(t))) { out.cards.push(cur = card(n, flat(m[1]))); return; }
+      if (cur) {
+        var rest = flat(t.slice(1));
+        if (t[0] === "*") { if (rest) cur.right.push(rest); }
+        else if (t[0] === "-") { if (rest) cur.wrong.push(rest); else cur.notes.push("Empty wrong answer dropped."); }
+        else if (t[0] === "=") cur.typed = cur.typed.concat(rest.split("|").map(flat).filter(Boolean));
+        else if (/^e:/i.test(t)) { if (flat(t.slice(2))) cur.expl.push(flat(t.slice(2))); }
+        else out.issues.push({ level: "skip", line: n, card: cur, msg: "Line left out. Inside a card, start lines with *, -, = or E:" });
+        if (t[0] === "=") cur.hasTyped = true;
+        if (t[0] === "*" || t[0] === "-") cur.hasOptions = true;
+        return;
+      }
+      var two = t.indexOf("::") >= 0 ? [t.slice(0, t.indexOf("::")), t.slice(t.indexOf("::") + 2)]
+        : t.indexOf("\t") >= 0 ? t.split("\t") : null;
+      if (!two) {
+        out.issues.push({ level: "skip", line: n, msg: /^[*=-]|^e:/i.test(t)
+          ? "No question above this line. A blank line ends a card."
+          : "Not a card. Start it with Q: or write question :: answer" });
+        return;
+      }
+      var c = card(n, flat(two[0]));
+      if (flat(two[1])) (/^typed$/i.test(flat(two[2] || "")) ? c.typed : c.right).push(flat(two[1]));
+      var e = /^(typed)?$/i.test(flat(two[2] || "")) ? two[3] : two[2];
+      if (flat(e || "")) c.expl.push(flat(e));
+      out.cards.push(c);
+    });
+    return out;
+  }
+
+  // ---------- notes ----------
+  function parseNotes(text) {
+    var out = { cards: [], issues: [], title: "" }, all = text.split("\n");
+    if (/^[ \t]*[qp]:/im.test(text) && /^[ \t]*[ar]:/im.test(text)) {
+      var cur = null, last = "q";
+      all.forEach(function (raw, i) {
+        var t = raw.trim(), m;
+        if (!t || t[0] === "#") return;
+        if ((m = /^[qp]:(.*)$/i.exec(t))) { out.cards.push(cur = card(i + 1, flat(m[1]))); last = "q"; }
+        else if (!cur) out.issues.push({ level: "skip", line: i + 1, msg: "No question above this line." });
+        else if ((m = /^[ar]:(.*)$/i.exec(t))) { if (flat(m[1])) cur.right.push(flat(m[1])); last = "a"; }
+        else if ((m = /^\*(.*)$/.exec(t))) { cur.right.push(flat(m[1])); last = "a"; }
+        else if ((m = /^-\s(.*)$/.exec(t))) { cur.wrong.push(flat(m[1])); last = "w"; }
+        else if ((m = /^=(.*)$/.exec(t))) { cur.typed = m[1].split("|").map(flat).filter(Boolean); last = "t"; }
+        else if ((m = /^e:(.*)$/i.exec(t))) { cur.expl.push(flat(m[1])); last = "e"; }
+        else if (last === "q") cur.q = flat(cur.q + " " + t);
+        else {
+          var into = { a: cur.right, w: cur.wrong, t: cur.typed, e: cur.expl }[last];
+          if (into.length) into[into.length - 1] += " " + flat(t); else into.push(flat(t));
+        }
+      });
+      return out;
+    }
+    function split(t) {
+      var m = /^(.*?\S)\s*::\s*(\S.*)$/.exec(t) || /^([^\t]*\S)\s*\t\s*(\S.*)$/.exec(t) ||
+        /^(.*?\S)(?:\s+[-\u2013\u2014]\s+|:\s+)(\S.*)$/.exec(t) || /^(.*?\S)\s+=\s+(\S.*)$/.exec(t);
+      return m && [flat(m[1]), flat(m[2])];
+    }
+    var block = [];
+    function flush() {
+      var none = block.filter(function (b) { return !b.two; });
+      if (block.length === 2 && none.length === 2) {
+        var c = card(block[0].n, block[0].t);
+        c.right.push(block[1].t);
+        out.cards.push(c);
+      } else {
+        block.forEach(function (b) {
+          if (!b.two) {
+            out.issues.push({ level: "skip", line: b.n, msg: "No answer found. Write question :: answer" });
+            return;
+          }
+          var c = card(b.n, b.two[0]);
+          c.right.push(b.two[1]);
+          out.cards.push(c);
+        });
+      }
+      block = [];
+    }
+    all.forEach(function (raw, i) {
+      var t = raw.trim();
+      if (!t) { flush(); return; }
+      if (t[0] === "#") return;
+      t = t.replace(/^(?:[-*\u2022]|\d{1,3}[.)])\s+/, "");
+      block.push({ n: i + 1, t: flat(t), two: split(t) });
+    });
+    flush();
+    return out;
+  }
+
+  // ---------- math ----------
+  // Same notation, same traps as the game. Nodes: string, {frac}, {sup}, {sub}, {root}.
+  var SYMBOLS = { alpha: "\u03b1", delta: "\u03b4", epsilon: "\u03b5", pi: "\u03c0", sigma: "\u03c3",
+    tau: "\u03c4", phi: "\u03c6", mu: "\u00b5", Gamma: "\u0393", Theta: "\u0398", Sigma: "\u03a3",
+    Phi: "\u03a6", Omega: "\u03a9", infty: "\u221e", pm: "\u00b1", times: "\u00d7", div: "\u00f7",
+    cdot: "\u2219", leq: "\u2264", le: "\u2264", geq: "\u2265", ge: "\u2265", neq: "\u2260", ne: "\u2260",
+    approx: "\u2248", equiv: "\u2261", to: "\u2192", rightarrow: "\u2192", leftarrow: "\u2190",
+    circ: "\u00b0", deg: "\u00b0" };
+  var DEEP = 12; // past this, nested groups stay plain text
+
+  function group(s, i, open, close) { // index after the matching close, or -1
+    if (s[i] !== open) return -1;
+    for (var d = 0, j = i; j < s.length; j++) {
+      if (s[j] === open) d++;
+      else if (s[j] === close && --d === 0) return j + 1;
+    }
+    return -1;
+  }
+  function math(s, depth) {
+    depth = depth || 0;
+    var out = [], buf = "", i = 0, m, e, f;
+    function push(node) { if (buf) out.push(buf); buf = ""; out.push(node); }
+    function sub(a, b) { return math(s.slice(a, b), depth + 1); }
+    if (depth > DEEP) return s ? [s] : [];
+    while (i < s.length) {
+      var c = s[i], rest = s.slice(i, i + 400), edge = i === 0 || !/[\p{L}\p{N}]/u.test(s[i - 1]);
+      if (c === "\\") {
+        if (rest.startsWith("\\frac{") && (e = group(s, i + 5, "{", "}")) > 0 && (f = group(s, e, "{", "}")) > 0) {
+          push({ frac: [sub(i + 6, e - 1), sub(e + 1, f - 1)] }); i = f; continue;
+        }
+        if (rest.startsWith("\\sqrt{") && (e = group(s, i + 5, "{", "}")) > 0) {
+          push({ root: sub(i + 6, e - 1) }); i = e; continue;
+        }
+        if ((m = /^\\sqrt\[([^\]]*)\]/.exec(rest)) && (e = group(s, i + m[0].length, "{", "}")) > 0) {
+          push({ root: sub(i + m[0].length + 1, e - 1), n: math(m[1], depth + 1) }); i = e; continue;
+        }
+        if ((m = /^\\([A-Za-z]+)/.exec(rest)) && SYMBOLS.hasOwnProperty(m[1])) {
+          buf += SYMBOLS[m[1]]; i += m[0].length; continue;
+        }
+      }
+      if (edge && c === "r") {
+        if (rest.startsWith("raiz(") && (e = group(s, i + 4, "(", ")")) > 0) {
+          push({ root: sub(i + 5, e - 1) }); i = e; continue;
+        }
+        if ((m = /^raiz +(?:([\p{L}\p{N}]+)|\(([^()]*)\)) +de +(?=\()/u.exec(rest)) &&
+            (e = group(s, i + m[0].length, "(", ")")) > 0) {
+          push({ root: sub(i + m[0].length + 1, e - 1), n: math(m[1] || m[2], depth + 1) }); i = e; continue;
+        }
+      }
+      if (edge && rest.startsWith("lim (") && (e = group(s, i + 4, "(", ")")) > 0 &&
+          s.slice(i, e).indexOf("->") > 0) {
+        buf += "lim"; push({ sub: sub(i + 5, e - 1), lim: true }); i = e; continue;
+      }
+      if (c === "(" && (e = group(s, i, "(", ")")) > 0 && s[e] === "/" && (f = group(s, e + 1, "(", ")")) > 0) {
+        push({ frac: [sub(i + 1, e - 1), sub(e + 2, f - 1)] }); i = f; continue;
+      }
+      if ((c === "^" || c === "_") && i > 0 && /\S/.test(s[i - 1])) {
+        var kind = c === "^" ? "sup" : "sub", node = {};
+        if ((e = group(s, i + 1, "(", ")")) > 0 || (e = group(s, i + 1, "{", "}")) > 0) {
+          node[kind] = sub(i + 2, e - 1); push(node); i = e; continue;
+        }
+        if ((m = /^.(-?(?:\d+|\p{L}+))/u.exec(rest))) {
+          node[kind] = [m[1]]; push(node); i += m[0].length; continue;
+        }
+        if ((m = /^.\\([A-Za-z]+)/.exec(rest)) && SYMBOLS.hasOwnProperty(m[1])) {
+          node[kind] = [SYMBOLS[m[1]]]; push(node); i += m[0].length; continue;
+        }
+      }
+      if (rest.startsWith("->")) {
+        buf += "\u2192"; i += 2;
+        if ((m = /^infinito(?![\p{L}\p{N}])/u.exec(s.slice(i, i + 9)))) { buf += "\u221e"; i += 8; }
+        continue;
+      }
+      buf += c; i++;
+    }
+    if (buf) out.push(buf);
+    return out;
+  }
+  // Notation that the game would show as typed, or not as meant.
+  function mathProblems(s) {
+    var p = [], m;
+    if (/[\u0370-\u03ff]/.test(s)) p.push("Greek letter. Write its name: pi, delta, theta.");
+    if (/[\u221a\u221e\u2192\u00b2\u00b3\u00b9]/.test(s)) p.push("Symbol. Write raiz(x), infinito, -> or x^2.");
+    if (/\)\s+\/\s*\(|\)\s*\/\s+\(/.test(s)) p.push("Fraction has spaces. Write (a)/(b).");
+    if ((m = /\b(raiz)\([^()]*\)\/\(/.exec(s))) p.push("Root over a number needs its own brackets: (raiz(x))/(b).");
+    else if ((m = /([\p{L}\p{N}]+)\([^()]*\)\/\(/u.exec(s)) && !/^\d+$/.test(m[1])) {
+      p.push("Only the bracket goes on top. Write (" + m[1] + "(x))/(b).");
+    }
+    if (/\bra\u00edz\s*\(|\bRa[i\u00ed]z\s*\(|\braiz \(|(^|[^\\])\bsqrt\s*\(/.test(s) && !/raiz \([^()]*\) +de +\(/.test(s)) {
+      p.push("Root not read. Write raiz(x), lower case, no accent, no space.");
+    }
+    if (/\braiz [^()]*[^()\s] de\(|\braiz [\p{L}\p{N}]*[^\p{L}\p{N}\s()][\p{L}\p{N}]* de \(|\braiz de \(/u.test(s)) {
+      p.push("Root index not read. Write raiz 3 de (x) or raiz (n+1) de (x).");
+    }
+    if (/\blim\(/.test(s)) p.push("Limit not read. Write lim (x->a), with a space.");
+    if (/->\s+infinito|->[+-]infinito/.test(s)) p.push("Infinity not read. Write ->infinito, with nothing between.");
+    if (/\p{L}{2,}_\p{L}{2,}/u.test(s)) p.push("The word after _ drops below the line.");
+    if (/[\^_]\+|[\^_](\s|$)/.test(s)) p.push("Nothing to raise or lower. Write x^(n+1).");
+    if (/\^\([^()]*$|_\([^()]*$|\braiz\([^()]*$/.test(s)) p.push("Bracket never closed.");
+    (s.match(/\\[A-Za-z]+/g) || []).some(function (w) {
+      if (/^\\(frac|sqrt)$/.test(w) || SYMBOLS.hasOwnProperty(w.slice(1))) return false;
+      p.push("THORN does not read " + w + ".");
+      return true;
+    });
+    if (/\$[^$]*[\\^_][^$]*\$/.test(s)) p.push("Dollar signs show as typed. Remove them.");
+    return p;
+  }
+
+  // ---------- wrong answers ----------
+  function seed(s) { for (var h = 7, i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  // Takes answers of like length from other cards, so length does not give the right one away.
+  function draw(cards) {
+    var pool = [], seen = {};
+    cards.forEach(function (c) {
+      var a = c.right[0];
+      if (a && !seen["$" + key(a)]) { seen["$" + key(a)] = 1; pool.push({ a: a, k: key(a), n: a.length }); }
+    });
+    pool.sort(function (x, y) { return x.n - y.n; });
+    // Every answer to the same question is right for it, so none may be drawn as wrong.
+    var same = {};
+    cards.forEach(function (c) { same["$" + key(c.q)] = (same["$" + key(c.q)] || []).concat(c.right.map(key)); });
+    cards.forEach(function (c) {
+      if (!c.right.length || c.wrong.length >= 3) return;
+      var own = {}, near = [], n = c.right[0].length;
+      c.wrong.map(key).concat(same["$" + key(c.q)]).forEach(function (k) { own["$" + k] = 1; });
+      var lo = 0, hi = pool.length;
+      while (lo < hi) { var mid = (lo + hi) >> 1; if (pool[mid].n < n) lo = mid + 1; else hi = mid; }
+      for (var l = lo - 1, r = lo; near.length < 8 && (l >= 0 || r < pool.length);) {
+        var p = l < 0 || (r < pool.length && pool[r].n - n <= n - pool[l].n) ? pool[r++] : pool[l--];
+        if (!own["$" + p.k]) near.push(p.a);
+      }
+      var h = seed(c.q);
+      while (c.wrong.length + c.drawn.length < 3 && near.length) {
+        c.drawn.push(near.splice(h % near.length, 1)[0]);
+        h = (h * 1103515245 + 12345) >>> 0;
+      }
+      var tall = near.filter(function (x) { return x.length >= n; })[0];
+      if (tall && c.wrong.concat(c.drawn).every(function (x) { return x.length < n; })) c.drawn[0] = tall;
+    });
+  }
+
+  // ---------- all of it ----------
+  function build(source, opts) {
+    opts = opts || {};
+    var text = clean(source), format = opts.format && opts.format !== "auto" ? opts.format : detect(text);
+    var got = format === "thorn" ? parseThorn(text) : format === "notes" ? parseNotes(text) : parseTable(text, format);
+    var issues = got.issues, seen = {}, good = [];
+    function say(level, c, msg) { issues.push({ level: level, line: c.line, card: c, msg: msg }); }
+    got.cards.forEach(function (c, i) {
+      c.no = i + 1;
+      var why = c.cloze ? "Cloze card. THORN has none. Write it as a question and an answer."
+        : !c.q ? "No question."
+        : (c.hasTyped && c.hasOptions) || (c.typed.length && (c.right.length || c.wrong.length))
+          ? "Typed answer (=) mixed with options (* or -). Keep one kind."
+        : !c.right.length && !c.typed.length ? "No right answer. Add * answer or = typed answer." : "";
+      if (why) { say("skip", c, why); return; }
+      good.push(c);
+      if (c.right.length > 1) say("warn", c, c.right.length + " right answers. The game shows one at a time. Keep one *.");
+      var w = {}, own = c.right.map(key), before = c.wrong.length;
+      c.wrong = c.wrong.filter(function (x) {
+        var k = "$" + key(x);
+        if (w[k] || own.indexOf(key(x)) >= 0) return false;
+        return (w[k] = true);
+      });
+      if (c.wrong.length < before) say("warn", c, "Repeated answer left out.");
+      if (c.wrong.length > 3) say("warn", c, c.wrong.length + " wrong answers. The game picks three each time.");
+      c.notes.forEach(function (n) { say("warn", c, n); });
+      if (seen["$" + key(c.q)]) say("warn", c, "Same question as card " + seen["$" + key(c.q)] + ".");
+      else seen["$" + key(c.q)] = c.no;
+      var told = {};
+      [c.q].concat(c.right, c.wrong, c.expl).forEach(function (s) {
+        mathProblems(s).forEach(function (p) { if (!told[p]) { told[p] = 1; say("warn", c, p); } });
+      });
+    });
+    var fill = opts.fill || "draw", plain = good.filter(function (c) { return c.right.length && c.wrong.length < 3; });
+    if (fill === "typed") {
+      plain.forEach(function (c) { if (!c.wrong.length) { c.typed = c.right; c.right = []; } });
+    }
+    if (fill === "draw") draw(good);
+    var short = good.filter(function (c) { return c.right.length && c.wrong.length + c.drawn.length < 3; });
+    if (fill === "draw") {
+      short.forEach(function (c) {
+        var n = c.wrong.length + c.drawn.length;
+        say("warn", c, n ? "Only " + n + " wrong answer" + (n > 1 ? "s" : "") + ". Three is the full set."
+          : "No wrong answers, and no other card to draw from.");
+      });
+    }
+    issues.sort(function (a, b) { return (a.level === "skip" ? 0 : 1) - (b.level === "skip" ? 0 : 1) || a.line - b.line; });
+    return { format: format, title: got.title, cards: good, total: got.cards.length, issues: issues,
+      drawn: good.reduce(function (n, c) { return n + c.drawn.length; }, 0),
+      drawnCards: good.filter(function (c) { return c.drawn.length; }).length,
+      open: fill === "game" ? short.length : 0 };
+  }
+
+  function write(cards, title) {
+    var head = flat(title || "") ? "# title: " + flat(title) + "\n\n" : "";
+    return head + cards.map(function (c) {
+      return ["Q: " + c.q].concat(
+        c.right.map(function (x) { return "* " + x; }),
+        c.wrong.concat(c.drawn).map(function (x) { return "- " + x; }),
+        c.typed.length ? ["= " + c.typed.join(" | ")] : [],
+        c.expl.map(function (x) { return "E: " + x; })).join("\n");
+    }).join("\n\n") + (cards.length ? "\n" : "");
+  }
+  function fileName(title) {
+    var s = flat(title || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+    return (s || "thorn-deck") + ".txt";
+  }
+
+  return { FORMATS: FORMATS, detect: detect, build: build, write: write, fileName: fileName,
+    math: math, mathProblems: mathProblems };
+})();
+</script>
+<script id="art">
+"use strict";
+// The scene on top. Whole art pixels only; the canvas is scaled by exactly 2.
+// 0 outline, 1 void, 2 shadow, 3 mid, 4 bright, 5 highlight, 6 frost, 7 gold, 8 crimson
+var Scene = (function () {
+  var INK = ["#161221", "#211C2E", "#0F3A73", "#0773B3", "#09B0E0", "#24E1FF", "#8CFBFF", "#FFD700", "#C83E4D"];
+  // Planes of the berg, [colour, x, y, x, y...]: x from its middle, y up from the water. Light: upper right.
+  var PLANES = [
+    [2, -62, 0, -57, 5, -49, 7, -44, 13, -37, 15, -32, 24, -25, 27, -20, 36, -14, 39, -9, 47, -3, 51, 2, 48, 5, 40, 12, 35,
+      15, 27, 21, 23, 26, 25, 29, 32, 34, 35, 38, 31, 40, 22, 47, 17, 55, 15, 60, 7, 68, 4, 72, 0],
+    [3, -44, 13, -37, 15, -32, 24, -25, 27, -20, 36, -14, 39, -9, 47, -6, 49, -9, 38, -16, 30, -20, 21, -29, 17, -34, 9, -45, 6],
+    [3, -20, 0, -15, 9, -8, 14, -5, 27, -3, 38, 6, 20, 16, 0],
+    [4, -4, 51, 2, 48, 5, 40, 12, 35, 15, 27, 20, 22, 23, 8, 19, 0, 3, 0, 1, 10, -3, 21, -2, 33, -6, 44],
+    [5, -4, 51, 2, 48, 5, 40, 12, 35, 14, 28, 9, 19, 8, 8, 4, 14, 3, 27, -1, 36, -3, 45],
+    [6, -4, 51, 2, 48, 5, 40, 9, 36, 5, 33, 3, 38, 0, 40, -2, 46],
+    [3, 24, 18, 29, 32, 34, 35, 32, 24, 28, 12, 23, 6],
+    [4, 34, 35, 38, 31, 40, 22, 47, 17, 55, 15, 60, 7, 66, 3, 52, 0, 36, 0, 31, 11, 33, 24],
+    [5, 34, 35, 38, 31, 40, 22, 47, 17, 45, 11, 39, 8, 36, 15, 34, 25],
+    [6, 34, 35, 38, 31, 39, 26, 36, 28],
+    [5, 48, 16, 55, 15, 59, 9, 52, 10],
+    [3, -57, 5, -49, 7, -44, 10, -46, 4, -52, 2]
+  ];
+  // Cracks take the next tone down, never the outline.
+  var CRACKS = [[4, 6, 33, 4, 24, 7, 18, 6, 10], [4, 1, 45, 3, 40], [3, 17, 24, 14, 15, 16, 7, 13, 1], [3, -1, 20, 2, 9, 0, 2],
+    [2, -26, 25, -22, 18, -25, 10], [2, -13, 37, -12, 28], [4, 42, 18, 40, 11], [3, 50, 13, 47, 6, 49, 1], [2, 28, 27, 30, 18, 27, 10],
+    [3, -36, 6, -31, 3, -24, 4], [2, -12, 8, -9, 2]];
+
+  function noise(n) { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; }
+
+  // The still half: everything that never moves. Returns pixels and what the moving half needs.
+  function still(w, h) {
+    var px = new Uint8Array(w * h), berg = new Uint8Array(w * h), k = h / 72, sea = Math.round(h * 0.76), x, y, i;
+    var ox = Math.round(w < 260 ? w * 0.62 : w * 0.6);
+    function put(x, y, c) { if (x >= 0 && x < w && y >= 0 && y < h) px[y * w + x] = c; }
+    function plane(p) {
+      var pts = [], j;
+      for (j = 1; j < p.length; j += 2) pts.push([ox + p[j] * k, sea - p[j + 1] * k]);
+      for (y = 0; y < sea; y++) for (x = Math.max(0, ox - 75); x < Math.min(w, ox + 76); x++) {
+        var inside = false, cx = x + 0.5, cy = y + 0.5;
+        for (var a = 0, b = pts.length - 1; a < pts.length; b = a++) {
+          if ((pts[a][1] > cy) !== (pts[b][1] > cy) &&
+              cx < (pts[b][0] - pts[a][0]) * (cy - pts[a][1]) / (pts[b][1] - pts[a][1]) + pts[a][0]) inside = !inside;
+        }
+        if (inside) { put(x, y, p[0]); berg[y * w + x] = 1; }
+      }
+    }
+    function crack(p) {
+      for (var j = 1; j + 3 < p.length; j += 2) {
+        var x0 = ox + p[j] * k, y0 = sea - p[j + 1] * k, x1 = ox + p[j + 2] * k, y1 = sea - p[j + 3] * k;
+        var n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0;
+        for (var q = 0; q <= n; q++) {
+          var cx = Math.round(x0 + (x1 - x0) * q / (n || 1)), cy = Math.round(y0 + (y1 - y0) * q / (n || 1));
+          if (cy < sea && px[cy * w + cx] > 1) put(cx, cy, p[0]);
+        }
+      }
+    }
+    // Night, in uneven steps: darkest overhead.
+    for (x = 0; x < w; x++) {
+      var step = Math.round(h * 0.2) + Math.floor(noise((x / 23 | 0) + 5) * 3) * 2;
+      for (y = 0; y < h; y++) put(x, y, y < step ? 0 : 1);
+      if (noise((x / 29 | 0) + 90) > 0.5) put(x, step - 3, 1);
+    }
+    // Aurora: one ribbon, a thin bright hem and a veil that thins out upward.
+    for (x = 0; x < w; x++) {
+      var u = x / w, hem = Math.round(h * (0.42 - 0.2 * Math.sin(u * 5.2 + 0.5) - 0.045 * Math.sin(u * 17)));
+      var body = h * (0.05 + 0.15 * Math.pow(Math.sin(u * 7.3 + 1), 2)) * Math.min(1, u * 9, (1 - u) * 9);
+      for (y = 0; y < body * 1.35; y++) {
+        // Slanted strokes, solid at the hem and scarcer with height.
+        if (noise(((x + y * 2 + 60) / 9 | 0) * 31 + y * 977) > y / (body * 1.35) * 1.15 - 0.3) put(x, hem - y, 2);
+      }
+      var glow = Math.min(3, Math.round(body / 4 * noise((x / 5 | 0) + 700) * 2));
+      for (y = 1; y <= glow; y++) put(x, hem - y, 3);
+    }
+    // Far ice. One tone, a broken rim where the light catches.
+    for (x = 0; x < w; x++) {
+      var r = 3 + 3.2 * Math.sin(x / 31 + 1) + 2.4 * Math.sin(x / 13) + 2 * noise((x / 9 | 0) + 40);
+      r = Math.max(1, Math.round(r * k / 2) * 2);
+      for (y = 0; y < r; y++) put(x, sea - 1 - y, 2);
+      if (r > 5 && noise((x / 6 | 0) + 60) > 0.45) put(x, sea - r, 3);
+    }
+    var sky = px.slice();
+    PLANES.forEach(plane);
+    CRACKS.forEach(crack);
+    // Rim light: the first lit pixel under the sky on faces that look right.
+    for (y = 1; y < sea - 1; y++) for (x = 1; x < w - 1; x++) {
+      var c = px[y * w + x];
+      if (berg[y * w + x] && !berg[(y - 1) * w + x] && c >= 4 && c < 6 &&
+          noise((x / 4 | 0) * 7 + y) > 0.25) put(x, y, 6);
+    }
+    // The ruin shelf, left: a ledge, two broken posts, the lantern.
+    var lx = Math.round(w < 260 ? w * 0.17 : w * 0.27), top = sea - Math.round(9 * k), deck = Math.round(28 * k);
+    for (x = -deck - 2; x < deck + 2; x++) for (y = top - 1; y < sea; y++) put(lx + x, y, 1);
+    for (y = 1; y < 6 * k; y++) for (x = -deck - (y >> 1); x < deck + (y >> 1); x++) put(lx + x, sea - 6 * k + y | 0, 2);
+    for (x = -deck; x < deck; x++) {
+      for (y = top + (x > deck * 0.6 ? 2 : x < -deck * 0.75 ? 3 : 0); y < sea; y++) {
+        put(lx + x, y, y - top < 2 + noise((x / 6 | 0) + 260) * 4 * k && x > -deck * 0.6 ? 3 : 2);
+      }
+      y = top + (x > deck * 0.6 ? 2 : x < -deck * 0.75 ? 3 : 0);
+      put(lx + x, y, x > -deck * 0.6 ? 4 : 3);
+    }
+    function post(at, tall, wide) {
+      for (var j = 0; j < wide; j++) for (var q = 1; q <= tall - (j === 0 ? 2 : j === wide - 1 ? 1 : 0); q++) {
+        put(lx + at + j, top - q, j === wide - 1 ? 3 : 2);
+      }
+      for (j = -1; j <= wide; j++) put(lx + at + j, top - 1, j > wide - 2 ? 4 : 3);
+    }
+    post(Math.round(-19 * k), Math.round(15 * k), Math.max(3, Math.round(5 * k)));
+    post(Math.round(-8 * k), Math.round(8 * k), Math.max(3, Math.round(5 * k)));
+    // A pennant on the tall post.
+    var fx = lx + Math.round(-19 * k) + 2, fy = top - Math.round(15 * k);
+    for (i = 0; i < 5; i++) put(fx, fy - i, 3);
+    [[1, 0, 5], [1, 1, 4], [1, 2, 2]].forEach(function (p) { for (i = 0; i < p[2]; i++) put(fx + p[0] + i, fy - 4 + p[1], 8); });
+    // Lantern pole and arm.
+    var px0 = lx + Math.round(5 * k), tall = Math.round(14 * k);
+    for (i = 1; i <= tall; i++) put(px0, top - i, 3);
+    for (i = 1; i < 5; i++) put(px0 + i, top - tall, 3);
+    put(px0 + 4, top - tall + 1, 3);
+    var lamp = [px0 + 3, top - tall + 2];
+    // Water: two dark steps, long quiet strokes.
+    for (y = sea; y < h; y++) for (x = 0; x < w; x++) put(x, y, y > h - 6 + noise((x / 19 | 0) + 300) * 3 ? 0 : 1);
+    return { px: px, sky: sky, sea: sea, ox: ox, k: k, lamp: lamp, top: top };
+  }
+
+  var DIM = [1, 1, 2, 2, 3, 4, 4, 7, 2];
+  // One frame. t counts slow ticks; t = 0 is the still picture.
+  function frame(s, w, h, t) {
+    var px = s.px.slice(), sea = s.sea, x, y, i;
+    function put(x, y, c) { if (x >= 0 && x < w && y >= 0 && y < h) px[y * w + x] = c; }
+    function clear(x, y) { return y >= 0 && y < sea && x >= 0 && x < w && s.px[y * w + x] < 2; }
+    // Stars: most are one pixel, a few are a three-pixel cross.
+    var n = Math.round(w / 7);
+    for (i = 0; i < n; i++) {
+      x = Math.floor((i + noise(i + 11)) * w / n);
+      y = Math.floor(noise(i + 911) * noise(i + 1511) * sea * 0.86) + 1;
+      if (!clear(x, y)) continue;
+      var big = i % 9 === 4, beat = (t + Math.floor(noise(i + 77) * 24)) % 24;
+      if (big && clear(x - 1, y) && clear(x + 1, y) && clear(x, y - 1) && clear(x, y + 1)) {
+        var arm = beat < 3 ? 2 : 3;
+        put(x - 1, y, arm); put(x + 1, y, arm); put(x, y - 1, arm); put(x, y + 1, arm);
+        put(x, y, beat < 3 ? 4 : 6);
+      } else put(x, y, beat < 2 ? 2 : [3, 4, 3, 6, 3, 5][i % 6]);
+    }
+    // Reflection: the berg folded down, one tone lower, cut into strokes.
+    for (y = sea + 1; y < h - 3; y++) {
+      var d = y - sea, from = sea - 1 - Math.round(d * 2.6), drift = Math.round(Math.sin(d * 1.7 + t * 0.5) * (1 + d / 7));
+      if (from < 0) break;
+      for (x = 0; x < w; x++) {
+        var c = s.px[from * w + Math.min(w - 1, Math.max(0, x + drift))];
+        if (c < 2 || c === 8) continue;
+        var run = (x + d * 13 + (d % 2 ? t : -t) % 40 + 400) % (15 + d % 5);
+        if (d > 1 && run < 3 + d / 2.2) continue;
+        if (c === s.sky[from * w + x] && d % 3) continue;
+        put(x, y, DIM[c]);
+      }
+    }
+    // Loose strokes on open water.
+    for (i = 0; i < w / 26; i++) {
+      x = Math.floor(noise(i + 31) * w) + (i % 2 ? 1 : -1) * (Math.floor(t / 4) % 3);
+      y = sea + 3 + Math.floor(noise(i + 131) * (h - sea - 9));
+      for (var q = 0; q < 5 + noise(i + 231) * 13; q++) if (x + q < w && x + q >= 0 && px[y * w + x + q] < 2) put(x + q, y, 2);
+    }
+    // Foam where ice meets water.
+    for (x = 0; x < w; x++) {
+      var above = s.px[(sea - 1) * w + x], lit = above >= 4;
+      if (above >= 2 && above !== s.sky[(sea - 1) * w + x] || lit) {
+        if ((x + Math.floor(t / 3)) % 11 > 1) put(x, sea, lit ? 6 : 4);
+      } else if ((x + 3) % 13 > 4) put(x, sea, 2);
+    }
+    // The lantern, its pool on the ledge, its broken line on the water.
+    var l = s.lamp, low = t % 17 === 5 || t % 17 === 6;
+    put(l[0] + 1, l[1], 8); put(l[0], l[1] + 1, 7); put(l[0] + 1, l[1] + 1, 7); put(l[0] + 2, l[1] + 1, 7);
+    put(l[0], l[1] + 2, 7); put(l[0] + 1, l[1] + 2, low ? 7 : 6); put(l[0] + 2, l[1] + 2, 7); put(l[0] + 1, l[1] + 3, 8);
+    [[-2, 2], [4, 2], [1, 5], [-1, 0], [3, 0]].forEach(function (p) { if (!low && clear(l[0] + p[0], l[1] + p[1])) put(l[0] + p[0], l[1] + p[1], 8); });
+    for (i = -4; i < 6; i++) if (!(low && (i < -2 || i > 3))) put(l[0] + 1 + i, s.top, i < -2 || i > 3 ? 8 : 7);
+    for (y = sea + 1; y < h - 5; y += 2) {
+      var half = 3 - Math.floor((y - sea) / 4), sway = Math.round(Math.sin(y + t * 0.6));
+      for (i = -half; i <= half; i++) if ((i + y) % 3) put(l[0] + 1 + i + sway, y, half > 1 ? 7 : 8);
+    }
+    // Floes in front, dark, holding the corners.
+    [[52, 58, 6, 2], [-14, 92, 13, 1], [w - 128, 62, 6, 4], [w - 84, 104, 12, 3]].forEach(function (f) {
+      var wide = Math.round(f[1] * Math.max(0.6, s.k)), tall = Math.round(f[2] * Math.max(0.7, s.k));
+      var at = f[0] > w / 2 ? w - Math.round((w - f[0]) * Math.max(0.6, s.k)) : Math.round(f[0] * s.k);
+      for (var j = 0; j < wide; j++) {
+        var e = Math.min(j, wide - j) / (wide * 0.22), up = Math.round(Math.min(1, e) * tall) - Math.floor(noise((j / 7 | 0) + f[3] * 50) * 3);
+        for (var q = 0; q < up; q++) put(at + j, h - 1 - q, 0);
+        if (up > 1) put(at + j, h - up, noise((j / 5 | 0) + f[3] * 90) > 0.72 ? 3 : 2);
+        if (up > 5 && noise((j / 6 | 0) + f[3] * 130) > 0.55) put(at + j, h - up + 2 + (j / 6 | 0) % 2, 1);
+      }
+    });
+    return px;
+  }
+  return { INK: INK, still: still, frame: frame };
+})();
+</script>
+<script>
+"use strict";
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+  // ---------- math, as nodes (never as markup) ----------
+  function draw(into, nodes) {
+    nodes.forEach(function (n) {
+      if (typeof n === "string") { into.append(n); return; }
+      var e;
+      if (n.frac) {
+        e = el("span", "frac");
+        e.append(draw(el("span", "t"), n.frac[0]), el("span", "vh", " / "), draw(el("span", "b"), n.frac[1]));
+      } else if (n.root) {
+        e = el("span", "root");
+        if (n.n) e.append(draw(el("sup"), n.n));
+        e.append("\u221a", draw(el("span", "r"), n.root));
+      } else {
+        e = draw(el(n.sup ? "sup" : "sub"), n.sup || n.sub);
+      }
+      into.append(e);
+    });
+    return into;
+  }
+  function shown(tag, cls, text) { return draw(el(tag, cls), Core.math(text)); }
+
+  // ---------- state ----------
+  var src = $("src"), PAGE = 30, limit = PAGE, now = null, marks = null, timer = 0, ownTitle = false;
+  src.placeholder = "Paste here.\n\nForce unit :: newton\n\nQ: Unit of force?\n* newton\n- joule\n- watt\n- pascal";
+
+  function cardView(c) {
+    var li = el("li", marks.left.has(c) ? "left" : marks.look.has(c) ? "look" : ""), a, no = el("p", "no");
+    no.append(el("span", "", "CARD " + c.no), " ", el("span", "", "LINE " + c.line));
+    li.append(no, shown("p", "q", c.q));
+    function answer(mark, text, cls, tag) {
+      a = el("p", "a" + (cls ? " " + cls : ""));
+      var t = shown("span", "", text);
+      if (tag) t.append(" ", el("span", "tag", tag));
+      a.append(el("i", "", mark), t);
+      li.append(a);
+    }
+    c.right.forEach(function (x) { answer("*", x, "right"); });
+    c.wrong.forEach(function (x) { answer("-", x); });
+    c.drawn.forEach(function (x) { answer("-", x, "", "[drawn]"); });
+    if (c.typed.length) {
+      a = el("p", "a right");
+      a.append(el("i", "", "="), el("span", "", c.typed.join(" | ")));
+      li.append(a);
+    }
+    if (c.expl.length) {
+      var e = el("div", "e");
+      c.expl.forEach(function (x) { e.append(shown("p", "", "E: " + x)); });
+      li.append(e);
+    }
+    return li;
+  }
+
+  function goTo(line) {
+    var all = src.value.split("\n"), at = 0;
+    for (var i = 0; i < line - 1 && i < all.length; i++) at += all[i].length + 1;
+    src.focus();
+    src.setSelectionRange(at, at + (all[line - 1] || "").length);
+    // Browsers don't all scroll to a selection. Estimate from the share of text above it.
+    src.scrollTop = Math.max(0, src.scrollHeight * at / Math.max(1, src.value.length) - src.clientHeight / 3);
+    src.scrollIntoView({ block: "nearest" });
+  }
+
+  function render() {
+    var text = src.value, status = $("status"), issues = $("issues"), cards = $("cards");
+    var empty = !text.trim();
+    now = empty ? null : Core.build(text, { format: $("format").value, fill: $("fill").value });
+    $("format").options[0].textContent = now && $("format").value === "auto" ? "Detect (" + Core.FORMATS[now.format].replace("Columns: ", "") + ")" : "Detect";
+    if (!ownTitle) $("title").value = now ? now.title : "";
+    issues.replaceChildren();
+    cards.replaceChildren();
+    var skips = 0, warns = 0;
+    marks = { left: new Set(), look: new Set() };
+    if (now) now.issues.forEach(function (p) {
+      if (p.level === "skip") skips++; else warns++;
+      if (p.card) (p.level === "skip" ? marks.left : marks.look).add(p.card);
+    });
+    var n = now ? now.cards.length : 0;
+    status.replaceChildren();
+    [["ready", n, "ready"], ["left", skips, "left out"], ["look", warns, "to look at"]].forEach(function (b) {
+      var lamp = el("span", "badge " + (b[1] ? b[0] : "none"));
+      lamp.append(el("b", "", b[1]), " " + b[2]);
+      status.append(lamp, " ");
+    });
+    $("none").hidden = n > 0;
+    $("none").textContent = empty ? "No cards yet." : "No cards found.";
+    var d = $("drawn");
+    d.hidden = !(now && (now.drawn || now.open));
+    if (!d.hidden) {
+      d.textContent = now.drawn
+        ? plural(now.drawn, "wrong answer") + " on " + plural(now.drawnCards, "card") + " drawn from other cards. Your source did not have them. Read them once: a drawn answer can also be true."
+        : plural(now.open, "card") + " with fewer than three wrong answers. The game will borrow from other cards.";
+    }
+    issues.hidden = !(now && now.issues.length);
+    if (now) {
+      now.issues.slice(0, 100).forEach(function (p) {
+        var li = el("li"), b = el("button", p.level);
+        b.type = "button";
+        b.append(el("b", "", (p.card && p.card.no ? "Card " + p.card.no + ", line " : "Line ") + p.line +
+          (p.level === "skip" ? ", left out: " : ": ")), p.msg);
+        b.addEventListener("click", function () { goTo(p.line); });
+        li.append(b);
+        issues.append(li);
+      });
+      if (now.issues.length > 100) issues.append(el("li", "", "And " + (now.issues.length - 100) + " more."));
+      now.cards.slice(0, limit).forEach(function (c) { cards.append(cardView(c)); });
+    }
+    $("more").hidden = n <= limit;
+    $("more").textContent = "Show " + Math.min(PAGE, n - limit) + " more of " + n;
+    $("save").disabled = $("copy").disabled = $("rewrite").disabled = !n;
+    $("save").lastElementChild.textContent = n ? "Download " + plural(n, "card") : "Download deck";
+    $("clear").disabled = !text;
+  }
+  function soon() { clearTimeout(timer); timer = setTimeout(function () { limit = PAGE; render(); }, 150); }
+  function deck() { clearTimeout(timer); render(); return now ? Core.write(now.cards, $("title").value) : ""; }
+  function said(t) { $("said").textContent = t; }
+
+  src.addEventListener("input", soon);
+  $("format").addEventListener("change", render);
+  $("fill").addEventListener("change", render);
+  $("title").addEventListener("input", function () { ownTitle = this.value !== ""; });
+  $("more").addEventListener("click", function () {
+    var first = limit;
+    limit += PAGE;
+    render();
+    var c = $("cards").children[first];
+    if (c) { c.tabIndex = -1; c.focus(); }
+  });
+  $("clear").addEventListener("click", function () {
+    src.value = ""; ownTitle = false; $("format").value = "auto"; render(); src.focus();
+  });
+  $("rewrite").addEventListener("click", function () {
+    var t = deck(), left = now.issues.filter(function (p) { return p.level === "skip"; }).length;
+    if (left && !confirm(left + " left out. They will be gone from the source. Go on?")) return;
+    src.value = t;
+    $("format").value = "auto";
+    render();
+    src.focus();
+    src.setSelectionRange(0, 0);
+    src.scrollTop = 0;
+  });
+  $("file").addEventListener("change", function () {
+    var f = this.files[0], input = this;
+    if (!f) return;
+    if (f.size > 5e6) { said("That file is over 5 MB. Split it first."); input.value = ""; return; }
+    var r = new FileReader();
+    r.onload = function () {
+      src.value = r.result; ownTitle = false; $("format").value = "auto"; limit = PAGE;
+      render();
+      said("Read " + f.name + ".");
+      input.value = "";
+    };
+    r.onerror = function () { said("Could not read that file."); };
+    r.readAsText(f, "UTF-8");
+  });
+  $("save").addEventListener("click", function () {
+    var text = deck();
+    if (!text) return;
+    var a = el("a"), name = Core.fileName($("title").value);
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+    said("Saved " + name + ". In THORN: Decks, Load new deck.");
+  });
+  $("copy").addEventListener("click", function () {
+    var text = deck();
+    if (!navigator.clipboard) { said("This browser blocks copying. Use Download."); return; }
+    navigator.clipboard.writeText(text).then(function () {
+      said("Copied. In THORN: Decks, Load new deck, then paste.");
+    }, function () { said("This browser blocks copying. Use Download."); });
+  });
+
+  [["(a)/(b)"], ["x^(n+1)"], ["F_(net)"], ["raiz(x)"], ["raiz n de (x)"], ["lim (x->a)"], ["lim (x->infinito)"], ["a -> b"]]
+    .forEach(function (r) { $("notation").append(el("dt", "", r[0]), shown("dd", "", r[0])); });
+
+  // ---------- the scene ----------
+  // Four slow frames a second, only while it can be seen. One still frame if motion is unwanted.
+  var scene = $("scene"), pen = scene.getContext("2d"), art = null, tick = 0, clock = 0, seen = true;
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var inks = Scene.INK.map(function (c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); });
+  function paint() {
+    var px = Scene.frame(art, scene.width, scene.height, tick), img = pen.createImageData(scene.width, scene.height);
+    for (var i = 0; i < px.length; i++) {
+      var c = inks[px[i]];
+      img.data[i * 4] = c[0]; img.data[i * 4 + 1] = c[1]; img.data[i * 4 + 2] = c[2]; img.data[i * 4 + 3] = 255;
+    }
+    pen.putImageData(img, 0, 0);
+  }
+  function run() {
+    clearInterval(clock);
+    if (calm.matches) { tick = 0; paint(); }
+    else if (seen && !document.hidden) clock = setInterval(function () { tick++; paint(); }, 250);
+  }
+  function fit() {
+    // Two CSS pixels to one art pixel, always: the canvas is cut to size, never stretched.
+    var w = Math.ceil(document.documentElement.clientWidth / 2), h = window.matchMedia("(min-width:900px)").matches ? 72 : 48;
+    if (art && scene.width === w && scene.height === h) return;
+    scene.width = w; scene.height = h;
+    scene.style.width = w * 2 + "px";
+    art = Scene.still(w, h);
+    paint();
+  }
+  window.addEventListener("resize", fit);
+  document.addEventListener("visibilitychange", run);
+  calm.addEventListener("change", run);
+  if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; run(); }).observe(scene);
+  fit();
+  run();
+  render(); // the browser may have kept the text over a reload
+})();
+</script>
+</body>
+</html>
