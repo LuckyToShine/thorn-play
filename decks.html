@@ -23,8 +23,7 @@ html{background:var(--line);scroll-padding:16px 0 130px}
 /* Tier 1, the abyss: hard steps down from the scene, no gradient. */
 body{margin:0;color:var(--frost);font:16px/1.5 BigBlue,ui-monospace,Menlo,Consolas,monospace;
   overflow-wrap:anywhere;-webkit-text-size-adjust:100%;background-color:var(--abyss);
-  background-image:linear-gradient(var(--line) 0 236px,var(--abyss) 236px 240px,var(--line) 240px 248px,
-    var(--abyss) 248px 256px,var(--line) 256px 260px,transparent 260px)}
+  background-image:linear-gradient(var(--line) 0 102px,var(--abyss) 102px 104px,var(--line) 104px 106px,transparent 106px)}
 ::selection{background:var(--mid);color:var(--frost)}
 .wrap{max-width:1248px;margin:0 auto;padding:0 12px 24px;
   padding:0 max(12px,env(safe-area-inset-right)) 24px max(12px,env(safe-area-inset-left))}
@@ -118,6 +117,7 @@ button:disabled{color:var(--mid);background:var(--void);cursor:default;
 .tools .go{order:1;flex:1 1 100%}
 :focus{outline:none}
 :focus-visible,.file input:focus-visible+span{outline:2px solid var(--gold);outline-offset:4px}
+.go:focus-visible{outline-offset:2px}
 textarea:focus,input[type=text]:focus,select:focus{border-color:var(--gold);outline:none}
 
 /* Telemetry: three lamps. */
@@ -179,6 +179,7 @@ summary .ic{width:12px;height:12px;color:var(--bright);transform:rotate(-90deg)}
 details[open]>summary .ic{transform:none}
 summary:hover{color:var(--frost)}
 #notation,#syntax{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 16px;margin:4px 0 6px;align-items:center}
+#syntax{grid-template-columns:auto minmax(0,1fr)}
 #notation dt,#syntax dt{color:var(--frost)}
 #notation dd,#syntax dd{color:var(--light)}
 
@@ -192,8 +193,7 @@ summary:hover{color:var(--frost)}
 @media (max-width:379px){#crest,.chip .ic,#save .ic,#rewrite .ic{display:none}.chip{padding:6px 10px}}
 @media (min-width:900px){
   #scene{height:144px}
-  body{background-image:linear-gradient(var(--line) 0 264px,var(--abyss) 264px 268px,var(--line) 268px 276px,
-    var(--abyss) 276px 284px,var(--line) 284px 288px,transparent 288px)}
+  body{background-image:linear-gradient(var(--line) 0 150px,var(--abyss) 150px 152px,var(--line) 152px 154px,transparent 154px)}
   h1{font-size:32px}
   h1 span span{display:inline}
   .wrap{padding:0 32px 24px}
@@ -207,7 +207,8 @@ summary:hover{color:var(--frost)}
   .dock #said{grid-column:1;grid-row:1}
   .dock #save{grid-column:3}
   .tools{flex-wrap:nowrap}
-  .tools .go{order:0;flex:1 1 auto}
+  .tools .go{order:0;flex:1 1 auto;padding:8px}
+  .tools .ghost{padding:8px}
 }
 @media (prefers-reduced-motion:reduce){button:active:enabled,.file:active span,.chip:active{transform:none}}
 </style>
