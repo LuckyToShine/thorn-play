@@ -1,0 +1,52 @@
+{
+  "url": "https://thorn.qd.je",
+  "watermark": { "text": "@bravo.skill", "opacity": 0.25 },
+  "music": { "file": "music/RestYouSingingGiant.mp3", "bpm": 108, "bar_beats": 3 },
+  "safe_zone_short": { "left": 90, "top": 220, "right": 910, "bottom": 1500 },
+  "videos": {
+    "short": {
+      "out": "thorn-short-draft.mp4",
+      "size": [1080, 1920],
+      "bars": 10,
+      "music_start": 114.27,
+      "watermark_y": 1448,
+      "shots": [
+        { "id": "S1", "raw": "climb_low",  "in": 0.0, "bars": 2, "frame": "full",  "crop": [690, 60],
+          "lines": [["THIS TOWER", 0, 0], ["RUNS ON", 0, 1], ["FLASHCARDS.", 0, 2]], "at": [92, 236] },
+        { "id": "S2", "raw": "quiz",       "in": 0.0, "bars": 2, "frame": "stack", "crop": [420, 0],
+          "lines": [["ANSWER.", 0, 0], ["CLIMB ON.", 1, 1]], "at": [92, 224] },
+        { "id": "S3", "raw": "climb_high", "in": 0.0, "bars": 1, "frame": "full",  "crop": [690, 60],
+          "lines": [["300 METERS.", 0, 0], ["STRAIGHT UP.", 0, 1]], "at": [92, 236] },
+        { "id": "S4", "raw": "hub",        "in": 0.0, "bars": 2, "frame": "full",  "crop": [690, 60],
+          "lines": [["RING A BELL.", 0, 0], ["GO UP.", 1, 0]], "at": [92, 236] },
+        { "id": "S5", "raw": "settings",   "in": 0.0, "bars": 1, "frame": "stack", "crop": [420, 0],
+          "lines": [["CHECKPOINTS.", 0, 0], ["OR NO MERCY.", 0, 1]], "at": [92, 224] },
+        { "id": "S6", "raw": "title",      "in": 0.0, "bars": 2, "frame": "full",  "crop": [690, 60],
+          "lines": [["THORN", 0, 0, "big"], ["PLAY FREE.", 1, 0], ["thorn.qd.je", 1, 1, "gold"]], "at": [92, 236] }
+      ]
+    },
+    "trailer": {
+      "out": "thorn-trailer-draft.mp4",
+      "size": [1920, 1080],
+      "bars": 15,
+      "music_start": 27.63,
+      "watermark_y": 1012,
+      "shots": [
+        { "id": "T1", "raw": "title",      "in": 0.0, "bars": 2, "frame": "native",
+          "lines": [["STUDY.", 1, 0], ["CLIMB.", 1, 1]], "at": [96, 740] },
+        { "id": "T2", "raw": "hub",        "in": 0.0, "bars": 2, "frame": "native",
+          "lines": [["RING A BELL.", 0, 0], ["PICK YOUR CLIMB.", 1, 0]], "at": [96, 740] },
+        { "id": "T3", "raw": "climb_low",  "in": 0.0, "bars": 3, "frame": "native",
+          "lines": [["EVERY METER", 0, 0], ["COSTS ENERGY.", 1, 0]], "at": [96, 740] },
+        { "id": "T4", "raw": "quiz",       "in": 0.0, "bars": 2, "frame": "native",
+          "lines": [["ANSWER A CARD.", 0, 0], ["GET IT BACK.", 1, 0]], "at": [96, 740] },
+        { "id": "T5", "raw": "climb_high", "in": 0.0, "bars": 2, "frame": "native",
+          "lines": [["300 METERS.", 0, 0], ["STRAIGHT UP.", 0, 1]], "at": [96, 740] },
+        { "id": "T6", "raw": "settings",   "in": 0.0, "bars": 1, "frame": "native",
+          "lines": [["CHECKPOINTS.", 0, 0], ["OR NO MERCY.", 0, 1]], "at": [96, 740] },
+        { "id": "T7", "raw": "title",      "in": 4.0, "bars": 3, "frame": "native",
+          "lines": [["BRING YOUR OWN DECK.", 0, 0], ["PLAY FREE IN YOUR BROWSER.", 1, 0], ["thorn.qd.je", 1, 1, "gold"]], "at": [96, 644] }
+      ]
+    }
+  }
+}
