@@ -44,35 +44,52 @@
         canvas.focus();
     }
 
-    // ---------- styles (1-bit: black, white, monospace, square corners) ----------
+    // ---------- styles (the menus' terminal: colours from src/art/hub_art.rs) ----------
     var style = el("style", {});
+    // Four offset shadows make a frame whose corners are cut by one art pixel.
+    var STEPPED = "box-shadow:-2px 0 #0F3A73,2px 0 #0F3A73,0 -2px #0F3A73,0 2px #0F3A73;";
     style.textContent = [
-        "#thorn-deck{position:fixed;inset:0;z-index:10;display:none;align-items:center;",
-        "  justify-content:center;background:rgba(0,0,0,.75);padding:8px;box-sizing:border-box}",
-        "#thorn-deck.open{display:flex}",
-        "#thorn-deck .panel{background:#000;color:#fff;border:2px solid #fff;padding:16px;",
-        "  width:100%;max-width:520px;max-height:100%;overflow:auto;box-sizing:border-box;",
-        "  display:flex;flex-direction:column;gap:12px;outline:none}",
         "@font-face{font-family:BigBlue;src:url(BigBlueTerm437.ttf)}",
+        "#thorn-deck{position:fixed;inset:0;z-index:10;display:none;align-items:center;",
+        "  justify-content:center;background:rgba(22,18,33,.8);box-sizing:border-box;",
+        "  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))",
+        "  max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}",
+        "#thorn-deck.open{display:flex}",
         "#thorn-deck *,#thorn-text{font-family:BigBlue,monospace;font-size:16px;color:#fff;",
-        "  background:#000;border-radius:0;box-sizing:border-box}",
-        "#thorn-deck h2{margin:0;font-size:20px;font-weight:bold}",
-        "#thorn-deck input[type=file]{width:100%;border:2px solid #fff;padding:6px}",
-        "#thorn-deck input[type=file]::file-selector-button{font:inherit;color:#fff;",
-        "  background:#000;border:2px solid #fff;border-radius:0;padding:4px 8px;margin-right:8px}",
-        "#thorn-deck textarea{width:100%;min-height:140px;border:2px solid #fff;padding:6px;",
-        "  resize:vertical}",
-        "#thorn-deck textarea::placeholder{color:#fff;opacity:.6}",
-        "#thorn-deck .row{display:flex;gap:12px}",
-        "#thorn-deck button{flex:1;border:2px solid #fff;padding:10px;cursor:pointer}",
+        "  background:transparent;border-radius:0;box-sizing:border-box}",
+        "#thorn-deck .panel{border:2px solid #0773B3;padding:16px;" + STEPPED,
+        "  background:repeating-linear-gradient(rgba(140,251,255,.05) 0 1px,transparent 1px 4px),",
+        "  rgba(33,28,46,.96);",
+        "  width:100%;max-width:520px;max-height:100%;overflow:auto;",
+        "  display:flex;flex-direction:column;gap:12px;outline:none}",
+        "#thorn-deck.drop .panel{border-color:#FFCF5C}",
+        "#thorn-deck h2{margin:0;padding-bottom:8px;font-size:20px;font-weight:bold;",
+        "  color:#24E1FF;border-bottom:2px solid #0F3A73}",
+        "#thorn-deck input[type=file],#thorn-deck textarea,#thorn-text{background:#161221;",
+        "  border:2px solid #0773B3;caret-color:#FFCF5C}",
+        "#thorn-deck input[type=file]{width:100%;flex-shrink:0;padding:4px}",
+        "#thorn-deck button,#thorn-deck input[type=file]::file-selector-button{font:inherit;",
+        "  min-height:44px;color:#8CFBFF;background:#0F3A73;border:2px solid #0773B3;",
+        "  border-top-color:#24E1FF;border-radius:0;padding:8px 12px;cursor:pointer}",
+        "#thorn-deck input[type=file]::file-selector-button{margin-right:8px}",
+        // Gives up its height first when the keyboard leaves little room.
+        "#thorn-deck textarea{width:100%;height:140px;min-height:64px;padding:6px;",
+        "  resize:vertical;scroll-margin-bottom:72px}",
+        "#thorn-deck textarea::placeholder{color:#8CFBFF;opacity:.75}",
+        // Load and Cancel stay in view while the rest of the panel scrolls.
+        "#thorn-deck .row{display:flex;flex-shrink:0;gap:12px;position:sticky;bottom:0;",
+        "  background:#211C2E;margin:0 -6px;padding:6px}",
+        "#thorn-deck button{flex:1;" + STEPPED + "}",
+        "#thorn-deck button:disabled{background:#211C2E;cursor:default}",
+        "#thorn-deck button:active:enabled{background:#24E1FF;color:#211C2E}",
         "#thorn-deck button:focus-visible,#thorn-deck textarea:focus,",
-        "  #thorn-deck input:focus-visible{outline:2px dashed #fff;outline-offset:2px}",
-        "#thorn-deck button:active{background:#fff;color:#000}",
-        "#thorn-deck .hint{margin:0}",
-        "#thorn-deck .msg{margin:0}",
+        "  #thorn-deck input:focus-visible{outline:2px solid #FFCF5C;outline-offset:2px}",
+        "#thorn-deck .hint{margin:0;color:#8CFBFF}",
+        "#thorn-deck .msg{margin:0;scroll-margin-bottom:72px}",
         "#thorn-deck .msg:empty{display:none}",
-        "#thorn-text{position:fixed;z-index:10;display:none;border:2px solid #fff;",
+        "#thorn-text{position:fixed;z-index:10;display:none;",
         "  padding:0 6px;outline:none;margin:0;transform-origin:0 0}",
+        "#thorn-text:focus{border-color:#FFCF5C}",
         "body.thorn-force-landscape #glcanvas{transform-origin:0 0;transform:rotate(90deg)}",
     ].join("\n");
     document.head.appendChild(style);
@@ -93,9 +110,9 @@
     var cancelBtn = el("button", { type: "button" }, "Cancel");
     var msg = el("p", { class: "msg", role: "alert" });
     var hint = el("p", { class: "hint" },
-        "Formats: txt, xml, csv, tsv");
+        "Formats: txt, xml, csv, tsv. You can also drop a file here.");
     row.append(loadBtn, cancelBtn);
-    panel.append(title, file, paste, row, msg, hint);
+    panel.append(title, file, paste, msg, row, hint);
     deck.appendChild(panel);
     isolate(deck);
 
@@ -123,30 +140,50 @@
         deckClose();
     }
 
+    function say(t) {
+        msg.textContent = t;
+        msg.scrollIntoView({ block: "nearest" });
+    }
+
+    function deckRead(f) {
+        loadBtn.disabled = true;
+        say("Reading " + f.name + "…");
+        var reader = new FileReader();
+        reader.onload = function () {
+            loadBtn.disabled = false;
+            if (String(reader.result).trim() === "") {
+                say("That file is empty.");
+                return;
+            }
+            deckSubmit(f.name, reader.result);
+        };
+        reader.onerror = function () {
+            loadBtn.disabled = false;
+            say("Could not read that file.");
+        };
+        reader.readAsText(f, "UTF-8");
+    }
+
     loadBtn.addEventListener("click", function () {
         var f = file.files && file.files[0];
         if (f) {
-            loadBtn.disabled = true;
-            msg.textContent = "Reading " + f.name + "…";
-            var reader = new FileReader();
-            reader.onload = function () {
-                loadBtn.disabled = false;
-                if (String(reader.result).trim() === "") {
-                    msg.textContent = "That file is empty.";
-                    return;
-                }
-                deckSubmit(f.name, reader.result);
-            };
-            reader.onerror = function () {
-                loadBtn.disabled = false;
-                msg.textContent = "Could not read that file.";
-            };
-            reader.readAsText(f, "UTF-8");
+            deckRead(f);
         } else if (paste.value.trim() !== "") {
             deckSubmit(null, paste.value);
         } else {
-            msg.textContent = "Choose a file or paste some questions first.";
+            say("Choose a file or paste some questions first.");
         }
+    });
+    // isolate() hides drops from gl.js, so stop the browser opening the file
+    // here. Dragged text still drops into the textarea as usual.
+    ["dragover", "dragleave", "drop"].forEach(function (t) {
+        deck.addEventListener(t, function (e) {
+            if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes("Files")) return;
+            e.preventDefault();
+            deck.classList.toggle("drop", t === "dragover");
+            var f = t === "drop" && e.dataTransfer.files[0];
+            if (f && !loadBtn.disabled) deckRead(f);
+        });
     });
     cancelBtn.addEventListener("click", deckClose);
     deck.addEventListener("keydown", function (e) {
@@ -162,26 +199,54 @@
         enterkeyhint: "done", "aria-label": "Answer" });
     isolate(text);
 
+    // The on-screen keyboard covers the page without resizing it (see the
+    // viewport meta), so the canvas moves up until the field's row, which
+    // also holds the game's Submit / OK button, is clear of it. Moving never
+    // resizes, so wasm is not involved; gl.js reads the canvas' box per event.
+    var lift = 0; // px the canvas is moved up
     function placeText() {
-        if (!rect) return;
         var r = canvas.getBoundingClientRect();
-        // Rotated (forced landscape): the canvas' x runs down the screen and
-        // its y runs right to left, so the field turns with it.
-        var sx = (rotated ? r.height : r.width) / (canvas.width || 1);
-        var sy = (rotated ? r.width : r.height) / (canvas.height || 1);
-        var h = rect[3] * sy;
-        if (rotated) {
-            text.style.left = (r.right - rect[1] * sy) + "px";
-            text.style.top = (r.top + rect[0] * sx) + "px";
-        } else {
-            text.style.left = (r.left + rect[0] * sx) + "px";
-            text.style.top = (r.top + rect[1] * sy) + "px";
+        var was = lift;
+        lift = 0;
+        if (rect) {
+            // Rotated (forced landscape): the canvas' x runs down the screen and
+            // its y runs right to left, so the field turns with it.
+            var sx = (rotated ? r.height : r.width) / (canvas.width || 1);
+            var sy = (rotated ? r.width : r.height) / (canvas.height || 1);
+            var w = rect[2] * sx, h = rect[3] * sy;
+            var top = r.top + was + (rotated ? rect[0] * sx : rect[1] * sy);
+            // The button is right of the field: rotated, that is below it, and
+            // about as long.
+            var end = Math.min(top + (rotated ? w * 2.25 : h) + 8, r.bottom + was);
+            var v = window.visualViewport;
+            if (v) {
+                lift = Math.ceil(Math.max(0, Math.min(end - v.offsetTop - v.height,
+                    top - 8 - v.offsetTop)));
+            }
+            text.style.left = (rotated ? r.right - rect[1] * sy : r.left + rect[0] * sx) + "px";
+            text.style.top = (top - lift) + "px";
+            text.style.transform = rotated ? "rotate(90deg)" : "";
+            text.style.width = w + "px";
+            text.style.height = h + "px";
+            // >= 16px or iOS zooms the page when the field gets focus.
+            text.style.fontSize = Math.max(16, Math.round(h * 0.55)) + "px";
         }
-        text.style.transform = rotated ? "rotate(90deg)" : "";
-        text.style.width = (rect[2] * sx) + "px";
-        text.style.height = h + "px";
-        // >= 16px or iOS zooms the page when the field gets focus.
-        text.style.fontSize = Math.max(16, Math.round(h * 0.55)) + "px";
+        canvas.style.top = lift ? -lift + "px" : "";
+    }
+
+    // Keep the dialog inside what the keyboard leaves visible.
+    function fitView() {
+        var v = window.visualViewport;
+        deck.style.top = v.offsetTop + "px";
+        deck.style.height = v.height + "px";
+        placeText();
+    }
+    if (window.visualViewport) {
+        visualViewport.addEventListener("scroll", fitView);
+        visualViewport.addEventListener("resize", function () {
+            fitView();
+            if (document.activeElement === paste) paste.scrollIntoView({ block: "nearest" });
+        });
     }
 
     text.addEventListener("keydown", function (e) {
@@ -394,16 +459,22 @@
     // canvas 90deg clockwise at the swapped size, and map input to match.
     var forceLandscape = false;
     var rotated = false;
-    function layoutLandscape() {
+    var lastWidth = window.innerWidth;
+    function layoutLandscape(resized) {
         var want = forceLandscape && window.innerHeight > window.innerWidth;
+        // Where the keyboard does shrink the page, only the height changes:
+        // that is not the device turning.
+        var focused = document.activeElement;
+        if (resized && forceLandscape && window.innerWidth === lastWidth
+            && (focused === text || focused === paste)) want = rotated;
+        lastWidth = window.innerWidth;
         var st = canvas.style;
         if (want) {
             st.left = window.innerWidth + "px";
-            st.top = "0px";
             st.width = window.innerHeight + "px";
             st.height = window.innerWidth + "px";
         } else if (rotated) {
-            st.left = st.top = st.width = st.height = "";
+            st.left = st.width = st.height = "";
         }
         if (want !== rotated) {
             rotated = want;
@@ -475,6 +546,7 @@
         env.thorn_text_hide = function () {
             if (!rect) return;
             rect = null;
+            placeText(); // the canvas back down
             text.style.display = "none";
             textQueue = [];
             textEscape = false;
