@@ -46,10 +46,33 @@
             touch-action: none;
             background: black;
         }
+        /* Link to the deck builder, only while the "Load a deck" window of
+           bridge.js is open. The window starts 40px lower to leave it room. */
+        #decks-link {
+            display: none;
+        }
+        body:has(#thorn-deck.open) #decks-link {
+            display: block;
+            position: fixed;
+            z-index: 11;
+            top: max(8px, env(safe-area-inset-top));
+            right: max(12px, env(safe-area-inset-right));
+            padding: 10px 4px;
+            color: #8CFBFF;
+            font: 16px BigBlue, monospace;
+        }
+        body:has(#decks-link) #thorn-deck.open {
+            padding-top: calc(max(8px, env(safe-area-inset-top)) + 40px);
+        }
     </style>
 </head>
 <body>
     <canvas id="glcanvas" tabindex="1"></canvas>
+    <a id="decks-link" href="decks.html" target="_blank" rel="noopener">Build a deck</a>
+    <script>
+        // The Windows app does not carry decks.html.
+        if (location.hostname === "tauri.localhost") document.getElementById("decks-link").remove();
+    </script>
     <!-- Plugins must register before load(); bridge.js wraps audio.js's
          imports, so it comes after it. -->
     <script src="gl.js"></script>
