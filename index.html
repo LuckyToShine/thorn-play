@@ -6,7 +6,20 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="THORN">
+    <meta name="theme-color" content="#211C2E">
     <title>Thorn</title>
+    <meta name="description" content="A cold climb. Your own flashcards keep you moving.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="THORN">
+    <meta property="og:url" content="https://thorn.qd.je/">
+    <meta property="og:title" content="THORN">
+    <meta property="og:description" content="A cold climb. Your own flashcards keep you moving.">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="THORN">
+    <meta name="twitter:description" content="A cold climb. Your own flashcards keep you moving.">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <!-- logo.png is copied from assets/ by build.sh -->
     <link rel="icon" type="image/png" href="logo.png">
     <style>
@@ -33,10 +46,33 @@
             touch-action: none;
             background: black;
         }
+        /* Link to the deck builder, only while the "Load a deck" window of
+           bridge.js is open. The window starts 40px lower to leave it room. */
+        #decks-link {
+            display: none;
+        }
+        body:has(#thorn-deck.open) #decks-link {
+            display: block;
+            position: fixed;
+            z-index: 11;
+            top: max(8px, env(safe-area-inset-top));
+            right: max(12px, env(safe-area-inset-right));
+            padding: 10px 4px;
+            color: #8CFBFF;
+            font: 16px BigBlue, monospace;
+        }
+        body:has(#decks-link) #thorn-deck.open {
+            padding-top: calc(max(8px, env(safe-area-inset-top)) + 40px);
+        }
     </style>
 </head>
 <body>
     <canvas id="glcanvas" tabindex="1"></canvas>
+    <a id="decks-link" href="decks.html" target="_blank" rel="noopener">Build a deck</a>
+    <script>
+        // The Windows app does not carry decks.html.
+        if (location.hostname === "tauri.localhost") document.getElementById("decks-link").remove();
+    </script>
     <!-- Plugins must register before load(); bridge.js wraps audio.js's
          imports, so it comes after it. -->
     <script src="gl.js"></script>
@@ -47,6 +83,18 @@
         window.addEventListener("load", function () {
             document.getElementById("glcanvas").focus();
         });
+    </script>
+    <script>
+        // Install and offline play (sw.js). Not inside a frame: a page that
+        // embeds the game should not store 23 MB for it.
+        if ("serviceWorker" in navigator && window.top === window) {
+            window.addEventListener("load", function () {
+                navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+                    .then(function () { return navigator.serviceWorker.ready; })
+                    .then(function (reg) { reg.active.postMessage("keep-music"); })
+                    .catch(function () { /* the game plays without it */ });
+            });
+        }
     </script>
 </body>
 </html>
