@@ -6,7 +6,19 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="THORN">
+    <meta name="theme-color" content="#211C2E">
     <title>Thorn</title>
+    <meta name="description" content="A cold climb. Your own flashcards keep you moving.">
+    <!-- No og:image until a share picture exists, and no og:url until https
+         works on the site: link previews would follow it and fail. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="THORN">
+    <meta property="og:title" content="THORN">
+    <meta property="og:description" content="A cold climb. Your own flashcards keep you moving.">
+    <meta name="twitter:card" content="summary">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <!-- logo.png is copied from assets/ by build.sh -->
     <link rel="icon" type="image/png" href="logo.png">
     <style>
@@ -33,19 +45,142 @@
             touch-action: none;
             background: black;
         }
+        /* Covers the canvas until the first frame; also holds the failure
+           message. Colours from hub_art.rs, font from bridge.js. */
+        #thorn-status {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            box-sizing: border-box;
+            padding: 24px;
+            text-align: center;
+            background: #211C2E;
+            color: #8CFBFF;
+            font: 16px/1.5 BigBlue, monospace;
+        }
+        #thorn-status[hidden] {
+            display: none;
+        }
+        #thorn-status p {
+            margin: 0;
+            max-width: 420px;
+        }
+        #thorn-bar {
+            width: 160px;
+            height: 8px;
+            border: 2px solid #0773B3;
+            background: #161221;
+            overflow: hidden;
+        }
+        #thorn-bar::before {
+            content: "";
+            display: block;
+            width: 32px;
+            height: 8px;
+            background: #24E1FF;
+            animation: thorn-bar 1.2s steps(6) infinite;
+        }
+        @keyframes thorn-bar {
+            from { transform: translateX(-32px); }
+            to { transform: translateX(160px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #thorn-bar::before { width: 100%; background: #0773B3; animation: none; }
+        }
+        #thorn-status button {
+            min-height: 44px;
+            padding: 8px 24px;
+            font: inherit;
+            color: #8CFBFF;
+            background: #0F3A73;
+            border: 2px solid #0773B3;
+            border-top-color: #24E1FF;
+            cursor: pointer;
+        }
+        #thorn-status button:focus-visible {
+            outline: 2px solid #FFCF5C;
+            outline-offset: 2px;
+        }
+        #thorn-status.loading button, #thorn-status:not(.loading) #thorn-bar {
+            display: none;
+        }
     </style>
 </head>
 <body>
     <canvas id="glcanvas" tabindex="1"></canvas>
+    <div id="thorn-status" class="loading">
+        <p id="thorn-status-text" role="status">Loading</p>
+        <div id="thorn-bar"></div>
+        <button type="button" onclick="location.reload()">Reload</button>
+    </div>
+    <noscript><style>#thorn-status { display: none; }</style>
+        <p style="color: #8CFBFF; padding: 24px">THORN needs JavaScript to run.</p></noscript>
+    <script>
+        "use strict";
+        var thornStarted = false;
+        // The game cannot go on: say so, and offer a reload.
+        function thornFail(text) {
+            var box = document.getElementById("thorn-status");
+            document.getElementById("thorn-status-text").textContent = text;
+            box.classList.remove("loading");
+            box.hidden = false;
+            box.querySelector("button").focus();
+        }
+        function thornLoadFailed() {
+            if (thornStarted) return;
+            thornFail("The game could not load. Check your connection, then reload.");
+        }
+        // A script that is missing or throws. Errors of <script> tags do not
+        // bubble, so listen on the way down.
+        window.addEventListener("error", function (e) {
+            if (e.target === window || e.target.tagName === "SCRIPT") thornLoadFailed();
+        }, true);
+        // gl.js' load() only logs what goes wrong (no download, bad wasm, a
+        // crash in main), always as an Error object.
+        var thornLogError = console.error;
+        console.error = function (e) {
+            if (e instanceof Error) thornLoadFailed();
+            thornLogError.apply(console, arguments);
+        };
+        // bridge.js calls this after the first frame.
+        function thornReady() {
+            thornStarted = true;
+            console.error = thornLogError;
+            document.getElementById("thorn-status").hidden = true;
+            document.getElementById("glcanvas").focus();
+            // Install and offline play (sw.js), once the download is over so
+            // that it is not made twice. Not inside a frame (itch.io) or the
+            // Windows app, which bring their own copy of the game.
+            if ("serviceWorker" in navigator && window.top === window
+                && location.hostname !== "tauri.localhost") {
+                navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+                    .then(function () { return navigator.serviceWorker.ready; })
+                    .then(function (reg) { reg.active.postMessage("keep-music"); })
+                    .catch(function () { /* the game plays without it */ });
+            }
+        }
+    </script>
     <!-- Plugins must register before load(); bridge.js wraps audio.js's
          imports, so it comes after it. -->
     <script src="gl.js"></script>
     <script src="audio.js"></script>
     <script src="bridge.js"></script>
     <script>
-        load("thorn.wasm");
+        if (document.createElement("canvas").getContext("webgl")) {
+            load("thorn.wasm");
+        } else {
+            thornFail("This browser cannot draw the game, because WebGL is off or missing. "
+                + "Turn on hardware acceleration or try another browser, then reload.");
+        }
         window.addEventListener("load", function () {
-            document.getElementById("glcanvas").focus();
+            if (!document.getElementById("thorn-status").contains(document.activeElement)) {
+                document.getElementById("glcanvas").focus();
+            }
         });
     </script>
 </body>

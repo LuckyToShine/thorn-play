@@ -85,6 +85,7 @@
         "#thorn-deck button:focus-visible,#thorn-deck textarea:focus,",
         "  #thorn-deck input:focus-visible{outline:2px solid #FFCF5C;outline-offset:2px}",
         "#thorn-deck .hint{margin:0;color:#8CFBFF}",
+        "#thorn-deck a{align-self:flex-start;padding:12px 0;color:#8CFBFF}",
         "#thorn-deck .msg{margin:0;scroll-margin-bottom:72px}",
         "#thorn-deck .msg:empty{display:none}",
         "#thorn-text{position:fixed;z-index:10;display:none;",
@@ -95,7 +96,10 @@
     document.head.appendChild(style);
 
     // ---------- deck loader ----------
+    // The same window also takes an exported save (importing = true).
     var deckQueue = [];
+    var importQueue = [];
+    var importing = false;
     var taken = null; // submission being read by thorn_deck_take
     var deck = el("div", { id: "thorn-deck" });
     var panel = el("div", { class: "panel", role: "dialog", "aria-modal": "true",
@@ -113,15 +117,33 @@
         "Formats: txt, xml, csv, tsv. You can also drop a file here.");
     row.append(loadBtn, cancelBtn);
     panel.append(title, file, paste, msg, row, hint);
+    // The deck builder page is on the game's own site only: not in the Windows
+    // app, nor where the game sits in another site's frame (itch.io).
+    var builder = null;
+    if (window.top === window && location.hostname !== "tauri.localhost") {
+        builder = el("a", { href: "decks.html", target: "_blank", rel: "noopener" },
+            "Build a deck");
+        panel.append(builder);
+    }
     deck.appendChild(panel);
     isolate(deck);
 
     function deckIsOpen() { return deck.classList.contains("open"); }
 
-    function deckOpen() {
+    function dialogOpen(forImport) {
+        importing = forImport;
+        title.textContent = importing ? "Import progress" : "Load a deck";
+        file.setAttribute("accept", importing ? ".json" : ".txt,.xml,.csv,.tsv");
+        file.setAttribute("aria-label", importing ? "Progress file" : "Deck file");
+        paste.placeholder = importing ? "…or paste an exported save here"
+            : "…or paste your questions here";
+        paste.setAttribute("aria-label", importing ? "Paste an exported save" : "Paste questions");
+        hint.textContent = importing ? "Choose a file that Export made. You can also drop it here."
+            : "Formats: txt, xml, csv, tsv. You can also drop a file here.";
+        if (builder) builder.hidden = importing;
         file.value = "";
         paste.value = "";
-        msg.textContent = "";
+        askFirst(null);
         loadBtn.disabled = false;
         deck.classList.add("open");
         // Take focus off the canvas so keys stop reaching the game. Not the
@@ -136,7 +158,8 @@
     }
 
     function deckSubmit(name, text) {
-        deckQueue.push({ name: name, text: text });
+        if (importing) importQueue.push(text);
+        else deckQueue.push({ name: name, text: text });
         deckClose();
     }
 
@@ -145,33 +168,74 @@
         msg.scrollIntoView({ block: "nearest" });
     }
 
-    function deckRead(f) {
+    // Browsers keep about 5 MB per site, and decks are stored whole. Above this
+    // size, warn and wait for a second press.
+    var WARN_BYTES = 2 * 1024 * 1024;
+    var bigDeck = null; // what the second press does
+    function askFirst(go, bytes) {
+        bigDeck = go;
+        loadBtn.textContent = go ? "Load anyway" : "Load";
+        if (go) {
+            say("This deck is " + (bytes / 1048576).toFixed(1) + " MB. The browser keeps about "
+                + "5 MB for the whole game, so your progress may not save. A smaller deck is safer.");
+        } else {
+            msg.textContent = "";
+        }
+    }
+    // Another choice: the warning was about the last one.
+    file.addEventListener("change", function () { askFirst(null); });
+    paste.addEventListener("input", function () { askFirst(null); });
+
+    // Spreadsheets and Notepad also save UTF-16 and Windows-1252; read as UTF-8
+    // those lose their accents.
+    function decode(buffer) {
+        var b = new Uint8Array(buffer);
+        if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder("utf-16le").decode(b);
+        if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder("utf-16be").decode(b);
+        try { return new TextDecoder("utf-8", { fatal: true }).decode(b); }
+        catch (e) { return new TextDecoder("windows-1252").decode(b); }
+    }
+
+    function deckRead(f, sure) {
+        if (!importing && !sure && f.size > WARN_BYTES) {
+            askFirst(function () { deckRead(f, true); }, f.size);
+            return;
+        }
         loadBtn.disabled = true;
         say("Reading " + f.name + "…");
         var reader = new FileReader();
         reader.onload = function () {
             loadBtn.disabled = false;
-            if (String(reader.result).trim() === "") {
+            var read = decode(reader.result);
+            if (read.trim() === "") {
                 say("That file is empty.");
                 return;
             }
-            deckSubmit(f.name, reader.result);
+            deckSubmit(f.name, read);
         };
         reader.onerror = function () {
             loadBtn.disabled = false;
             say("Could not read that file.");
         };
-        reader.readAsText(f, "UTF-8");
+        reader.readAsArrayBuffer(f);
     }
 
     loadBtn.addEventListener("click", function () {
         var f = file.files && file.files[0];
-        if (f) {
+        var text = paste.value;
+        if (bigDeck) {
+            var go = bigDeck;
+            askFirst(null);
+            go();
+        } else if (f) {
             deckRead(f);
-        } else if (paste.value.trim() !== "") {
-            deckSubmit(null, paste.value);
+        } else if (text.trim() !== "") {
+            var bytes = importing ? 0 : enc.encode(text).length;
+            if (bytes > WARN_BYTES) askFirst(function () { deckSubmit(null, text); }, bytes);
+            else deckSubmit(null, text);
         } else {
-            say("Choose a file or paste some questions first.");
+            say(importing ? "Choose a file or paste an exported save first."
+                : "Choose a file or paste some questions first.");
         }
     });
     // isolate() hides drops from gl.js, so stop the browser opening the file
@@ -189,6 +253,23 @@
     deck.addEventListener("keydown", function (e) {
         if (e.key === "Escape") deckClose();
     });
+
+    // ---------- file download ----------
+    function fileSave(name, text) {
+        try {
+            var link = el("a", { download: name });
+            link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+            document.body.append(link); // Firefox ignores a click outside the page
+            link.click();
+            link.remove();
+            // Safari reads the blob after the click returns.
+            setTimeout(function () { URL.revokeObjectURL(link.href); }, 60000);
+            return 1;
+        } catch (e) {
+            console.warn("Thorn: no download", e);
+            return 0;
+        }
+    }
 
     // ---------- text input ----------
     var textQueue = [];
@@ -312,6 +393,11 @@
             if (p) p.catch(function () {});
         } catch (e) { /* audio.js not loaded */ }
     });
+
+    // The run music, when it is a file and not in the wasm, is fetched by
+    // src/sound.rs through gl.js: music/rose.mp3 and music/rose_lowpass.mp3.
+    // Keep both names here: the Windows build in thorn-play packs only the
+    // files that the page or its scripts name.
 
     // The singer's song streams from an <audio> element (quad-snd would
     // decode all 8:45 into memory). It goes through a GainNode on audio.js'
@@ -505,6 +591,53 @@
         return { x: (clientY - r.top) * s, y: (r.right - clientX) * s };
     };
 
+    // ---------- safe area ----------
+    // The notch and the home bar, as the browser reports them: read from the
+    // padding of an empty element, whose computed style stays up to date.
+    var insets = null;
+    if (window.CSS && CSS.supports("padding-top", "env(safe-area-inset-top)")) {
+        var probe = el("div", { style: "position:fixed;top:0;left:0;visibility:hidden;"
+            + "pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) "
+            + "env(safe-area-inset-bottom) env(safe-area-inset-left)" });
+        document.body.append(probe);
+        insets = getComputedStyle(probe);
+    }
+    var SIDES = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"];
+    // side: 0 top, 1 right, 2 bottom, 3 left, of the picture the player sees.
+    // Turned (forced landscape), the picture's top is on the screen's right.
+    function safeArea(side) {
+        if (!insets) return -1;
+        var px = parseFloat(insets[SIDES[(side + (rotated ? 1 : 0)) % 4]]);
+        return px >= 0 ? px : -1;
+    }
+
+    // ---------- first frame and crashes ----------
+    // gl.js looks `animation` up again for every frame. If a frame throws, no
+    // other follows, so the picture would freeze without a word.
+    // thornReady and thornFail are in index.html.
+    var drawFrame = animation;
+    var firstFrame = true;
+    animation = function () {
+        try {
+            drawFrame();
+        } catch (e) {
+            thornFail("The game stopped. Reload to start again. Saved progress is kept.");
+            throw e;
+        }
+        if (firstFrame) {
+            firstFrame = false;
+            thornReady();
+        }
+    };
+
+    // The browser can take the graphics away (a phone short of memory, a driver
+    // reset). Every picture goes with them, shaders or not, and gl.js cannot
+    // load them again: the screen would stay black while the game runs on.
+    canvas.addEventListener("webglcontextlost", function () {
+        thornFail("The browser dropped the game's graphics. Reload to go on. "
+            + "Saved progress is kept.");
+    });
+
     // ---------- plugin ----------
     function register_plugin(importObject) {
         var env = importObject.env;
@@ -520,7 +653,7 @@
             try { window.localStorage.setItem(str(kp, kl), str(vp, vl)); return 1; }
             catch (e) { return 0; }
         };
-        env.thorn_deck_open = deckOpen;
+        env.thorn_deck_open = function () { dialogOpen(false); };
         env.thorn_deck_close = deckClose;
         env.thorn_deck_is_open = function () { return deckIsOpen() ? 1 : 0; };
         // Moves the oldest submission into `taken`; Rust then reads its parts.
@@ -534,7 +667,19 @@
             taken = null;
             return ret(t);
         };
-        env.thorn_text_show = function (x, y, w, h) {
+        env.thorn_import_open = function () { dialogOpen(true); };
+        env.thorn_import_take = function () {
+            return ret(importQueue.length ? importQueue.shift() : null);
+        };
+        env.thorn_file_save = function (np, nl, tp, tl) {
+            return fileSave(str(np, nl), str(tp, tl));
+        };
+        env.thorn_safe_area = safeArea;
+        // The Current field takes digits only: phones show their number pad.
+        // Set before focus(), which is what brings the keyboard up.
+        function textShow(x, y, w, h, number) {
+            text.setAttribute("inputmode", number ? "numeric" : "text");
+            text.setAttribute("aria-label", number ? "Current" : "Answer");
             rect = [x, y, w, h];
             text.value = "";
             textQueue = [];
@@ -542,7 +687,9 @@
             text.style.display = "block";
             placeText();
             text.focus();
-        };
+        }
+        env.thorn_text_show = function (x, y, w, h) { textShow(x, y, w, h, false); };
+        env.thorn_text_show_number = function (x, y, w, h) { textShow(x, y, w, h, true); };
         env.thorn_text_hide = function () {
             if (!rect) return;
             rect = null;
